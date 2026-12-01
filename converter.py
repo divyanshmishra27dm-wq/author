@@ -48,6 +48,7 @@ VIDEO_EXTENSIONS = ('.mp4', '.webm', '.ogg', '.mov', '.m4v', '.avi', '.ogv')
 def extract_all_media_from_pptx(pptx_path, output_dir=None):
     video_map = {}
     slide_image_map = {}
+    slide_all_images_map = {}
     shape_image_map = {}
     all_media = []
 
@@ -73,23 +74,34 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
 
     try:
         prs = Presentation(pptx_path)
+
+        def iter_shapes(shapes):
+            for shape in shapes:
+                yield shape
+                if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.GROUP:
+                    yield from iter_shapes(shape.shapes)
+
         for s_idx, slide in enumerate(prs.slides):
             slide_image_map[s_idx] = []
+            slide_all_images_map[s_idx] = []
             shape_image_map[s_idx] = {}
-            for s in slide.shapes:
+            for s in iter_shapes(slide.shapes):
                 if s.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PICTURE:
                     try:
                         rel_id = s._element.xpath('.//a:blip/@r:embed')[0]
                         rel = slide.part.rels[rel_id]
                         bname = os.path.basename(rel.target_ref)
-                        shape_image_map[s_idx][s.name] = f"media/{bname}"
+                        image_src = f"media/{bname}"
+                        shape_name = s.name or f"Slide {s_idx + 1} image"
+                        shape_image_map[s_idx][shape_name] = image_src
+                        slide_all_images_map[s_idx].append({"src": image_src, "alt": shape_name})
                         # Filter out tiny icons (< 12% slide width and < 15% slide height) unless it's a significant image
                         w = getattr(s, 'width', 0) or 0
                         h = getattr(s, 'height', 0) or 0
                         is_tiny_icon = (w < 1800000 and h < 1800000)
                         # Keep larger illustrations, charts, screenshots, and heroes
-                        if not is_tiny_icon and f"media/{bname}" not in slide_image_map[s_idx]:
-                            slide_image_map[s_idx].append(f"media/{bname}")
+                        if not is_tiny_icon and image_src not in slide_image_map[s_idx]:
+                            slide_image_map[s_idx].append(image_src)
                     except Exception:
                         pass
                 # Check for media shapes (MSO_SHAPE_TYPE.MEDIA == 16)
@@ -131,6 +143,7 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
     return {
         "video_map": video_map,
         "slide_image_map": slide_image_map,
+        "slide_all_images_map": slide_all_images_map,
         "shape_image_map": shape_image_map,
         "all_media": all_media
     }
@@ -1013,6 +1026,19 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
         else:
             slides_in_current_ch += 1
 
+        gallery_images = [
+            image for image in media_info.get("slide_all_images_map", {}).get(idx, [])
+            if image.get("src") != primary_img
+        ]
+
+        def append_slide_image_gallery():
+            if gallery_images:
+                current_ch['blocks'].append({
+                    'type': 'image_gallery',
+                    'tag': f'Slide {idx+1} visuals',
+                    'images': gallery_images
+                })
+
         # If this is a Section Divider / Transition slide, render it as an executive Section Hero banner card
         if is_section_divider:
             hero_card = {
@@ -1024,6 +1050,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
             if notes:
                 hero_card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:320]}'}
             current_ch['blocks'].append(hero_card)
+            append_slide_image_gallery()
             continue
 
         # 3. Check for Tables (Safely handle python-pptx RowCollection)
@@ -1045,6 +1072,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                         'body': f'<p>{slide_sub}</p>' if slide_sub and slide_sub != slide_title else '',
                         'table': {'headers': headers, 'rows': rows}
                     })
+                    append_slide_image_gallery()
                     continue
             except Exception as tbl_err:
                 print(f"Safe table fallback on slide {idx+1}: {tbl_err}")
@@ -1124,6 +1152,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
 
         if extracted_mcq:
             current_ch['blocks'].append(extracted_mcq)
+            append_slide_image_gallery()
             continue
 
         # 5. Embedded Video
@@ -1140,6 +1169,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                     'Zero-defect compliance standards and quality verification.'
                 ]
             })
+            append_slide_image_gallery()
             continue
 
         # 6. Intelligent Visual Layout & Information Hierarchy Engine
@@ -1180,6 +1210,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 elif notes:
                     card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
                 current_ch['blocks'].append(card)
+                append_slide_image_gallery()
                 continue
 
         # Pattern 2: Spatial Title + Description Concept Cards (e.g. Slide 3 & Slide 5)
@@ -1227,6 +1258,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
             if notes:
                 card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
             current_ch['blocks'].append(card)
+            append_slide_image_gallery()
             continue
 
         # Pattern 3: Multi-Column Pillar / Category Layout (e.g. Slide 2: Customer Deposits | Borrowings | Bonds & Debentures)
@@ -1281,6 +1313,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 elif notes:
                     card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
                 current_ch['blocks'].append(card)
+                append_slide_image_gallery()
                 continue
 
         # Pattern 4: Fallback standard distinct shapes or bullets
@@ -1324,6 +1357,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
             if notes:
                 card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
             current_ch['blocks'].append(card)
+            append_slide_image_gallery()
             continue
 
         # Standard clean card with clean bullets
@@ -1346,6 +1380,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
         if notes:
             card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:320]}'}
         current_ch['blocks'].append(card)
+        append_slide_image_gallery()
 
     return {
         "title": course_title,

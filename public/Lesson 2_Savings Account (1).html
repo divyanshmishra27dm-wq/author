@@ -440,6 +440,50 @@ body {
   gap: 6px;
 }
 
+.ppt-image-gallery {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+.ppt-image-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+}
+
+.ppt-image-gallery-item {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.ppt-image-gallery-item img {
+  display: block;
+  width: 100%;
+  height: 64px;
+  object-fit: contain;
+}
+
+.ppt-image-gallery-item figcaption {
+  width: 100%;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 /* Standard Content Card */
 .card {
   position: relative;
@@ -2513,8 +2557,8 @@ var COURSE_CHAPTERS = [
       {
         "type": "think",
         "title": "Reflect & Think",
-        "prompt": "When a customer asks for a savings account, how would you uncover whether they need everyday access, a higher-balance relationship with added benefits, or a product aligned to a specific profile?",
-        "hint": "Start with the customer\u2019s transaction habits, likely balance, location, and relevant needs before recommending an account. Explain applicable balance requirements and benefits accurately, and verify current terms rather than assuming every feature applies to every customer."
+        "prompt": "When a customer describes their everyday banking needs, how would you decide whether a Regular Savings Account, Savings Max, or a Speciale Savings product is the best fit\u2014and what would you need to verify before recommending one?",
+        "hint": "Start with the customer\u2019s balance pattern, location, transaction habits, and relevant product relationships. Match benefits to a stated need, then confirm current eligibility, fees, limits, and benefit conditions before making a promise."
       },
       {
         "type": "card",
@@ -2527,6 +2571,16 @@ var COURSE_CHAPTERS = [
           "type": "tip",
           "text": "<strong>Facilitator Insight:</strong> Welcome to Lesson\u00a02: Savings Accounts. In this Lesson, you'll get to know our Savings Bank account range: the Regular Savings Account, Savings Max, and the Speciale premium range. Before we begin, think about this: when a customer asks for \"a savings account\", what should you find out before recommending one? You need "
         }
+      },
+      {
+        "type": "image_gallery",
+        "tag": "Slide 1 visuals",
+        "images": [
+          {
+            "src": "media/image1.png",
+            "alt": "Divider icon"
+          }
+        ]
       }
     ]
   },
@@ -2546,6 +2600,16 @@ var COURSE_CHAPTERS = [
           "type": "tip",
           "text": "<strong>Facilitator Insight:</strong> Let's start with the Regular Savings Account: everyday banking, with 24x7 access to your bank. This is the everyday account. The premium variants that follow build on it."
         }
+      },
+      {
+        "type": "image_gallery",
+        "tag": "Slide 2 visuals",
+        "images": [
+          {
+            "src": "media/image1.png",
+            "alt": "Sub icon"
+          }
+        ]
       },
       {
         "type": "card",
@@ -2598,51 +2662,73 @@ var COURSE_CHAPTERS = [
         }
       },
       {
+        "type": "image_gallery",
+        "tag": "Slide 3 visuals",
+        "images": [
+          {
+            "src": "media/image2.png",
+            "alt": "Balance Requirement icon"
+          },
+          {
+            "src": "media/image3.png",
+            "alt": "Demat Benefit icon"
+          },
+          {
+            "src": "media/image4.png",
+            "alt": "ATM Transactions Limits per Month icon"
+          },
+          {
+            "src": "media/image5.png",
+            "alt": "Debit Card icon"
+          }
+        ]
+      },
+      {
         "type": "flashcards",
         "title": "Key Concept Flip Cards",
         "instruction": "Tap any card below to flip and review essential takeaways:",
         "cards": [
           {
-            "q": "What does Average Monthly Balance (AMB) mean in the context of a savings account?",
-            "a": "AMB is the average balance maintained over a month. Treat the required amount as a product and location-specific condition, and explain it clearly before the customer chooses an account."
+            "q": "What is the core purpose of a Regular Savings Account?",
+            "a": "It is designed for day-to-day banking needs with 24\u00d77 access. Check the applicable balance requirement and transaction limits for the customer\u2019s location and usage."
           },
           {
-            "q": "A customer wants an account for day-to-day banking and 24\u00d77 access. Which product in the outline is designed around that need?",
-            "a": "The Regular Savings Account is described as meeting day-to-day banking needs while providing 24\u00d77 access. Confirm current fees, balance requirements, and transaction limits before explaining specifics."
+            "q": "A customer wants an account with a stated AMB requirement of Rs. 25,000 and a balance-linked FD feature. Which product should you explore?",
+            "a": "Explore Savings Max. Its Money Maximiser facility can automatically convert balance to an FD when the applicable threshold is reached; confirm the current threshold and terms before quoting them."
           },
           {
-            "q": "What is a common pitfall when describing Savings Max insurance or other benefits?",
-            "a": "Do not present a stated benefit as automatic or unconditional. Explain that eligibility, activation conditions, limits, and applicable terms must be checked and confirmed."
+            "q": "What is a common pitfall when explaining insurance or other account benefits?",
+            "a": "Do not present a headline cover amount or benefit as unconditional. Explain that eligibility, activation conditions, exclusions, and current terms apply, and verify them before advising the customer."
           }
         ]
       },
       {
         "type": "kyc_sorter",
         "id": "ai_drag_sorter",
-        "title": "Savings Account Recommendation: Best Practice or Risk?",
+        "title": "Savings Account Fit & Benefit Validation Drill",
         "instruction": "Classify each statement/item below into Correct / Best Practice (true) vs Risk / Anti-Pattern / Ineligible (false):",
         "trueLabel": "\u2713 Best Practice / Valid",
         "falseLabel": "\u2715 Risk / Non-Compliant",
         "docs": [
           {
-            "name": "Before recommending Regular Savings, confirm the customer\u2019s location and explain the stated AMB requirement: Rs.10,000 in Metro and Urban, and Rs.5,000 in Semi-Urban.",
+            "name": "A customer in a Metro location asks about Regular Savings Account balance requirements; the representative explains the stated Rs. 10,000 AMB requirement and checks current product terms.",
             "valid": true,
-            "note": "The outline gives these balance requirements. Confirm the latest product terms and any applicable balance measure before quoting them."
+            "note": "The outline states an AMB requirement of Rs. 10,000 in Metro and Urban locations. Confirm current terms before quoting."
           },
           {
-            "name": "Tell a customer that Savings Max\u2019s insurance cover is guaranteed immediately on account opening, without checking activation conditions.",
+            "name": "A representative promises every Savings Max customer the maximum insurance cover without checking activation conditions or eligibility.",
             "valid": false,
-            "note": "The outline flags insurance cover and activation conditions. Do not promise cover without verifying eligibility, activation requirements, and current terms."
+            "note": "The outline mentions cover of up to Rs. 3.29 crore, but conditions apply. A headline amount must not be presented as guaranteed."
           },
           {
-            "name": "For a customer considering Savings Max, explain the stated AMB of Rs.25,000 and discuss the Money Maximiser facility as a potential account benefit.",
+            "name": "A representative describes the Savings Max Money Maximiser feature as automatically converting eligible balance to an FD, then verifies the applicable threshold and terms.",
             "valid": true,
-            "note": "Both the Rs.25,000 AMB and Money Maximiser facility appear in the outline. Explain how the facility works using current product information."
+            "note": "This reflects the feature described in the outline while avoiding an unsupported claim about the truncated threshold."
           },
           {
-            "name": "Assure a customer that all ATM transactions at every bank are free because the outline mentions free transactions.",
+            "name": "A representative tells a customer that the Regular Savings Account has five free non-HDFC Bank transactions in every transaction category, without checking the applicable limits.",
             "valid": false,
-            "note": "The outline distinguishes HDFC Bank and non-HDFC Bank transactions and its transaction details are incomplete. Check the current schedule of charges and limits instead of generalizing."
+            "note": "The outline\u2019s transaction-limit text is incomplete and distinguishes financial and non-financial transactions. Verify the current schedule rather than generalizing."
           }
         ]
       }
@@ -2664,6 +2750,16 @@ var COURSE_CHAPTERS = [
           "type": "tip",
           "text": "<strong>Facilitator Insight:</strong> Next, let's look at Savings Max: premium benefits with an AMB of just Rs. 25,000. Savings Max sits above the Regular Savings Account, with a higher balance requirement and richer debit card and insurance benefits."
         }
+      },
+      {
+        "type": "image_gallery",
+        "tag": "Slide 4 visuals",
+        "images": [
+          {
+            "src": "media/image6.png",
+            "alt": "Sub icon"
+          }
+        ]
       },
       {
         "type": "card",
@@ -2734,6 +2830,76 @@ var COURSE_CHAPTERS = [
         }
       },
       {
+        "type": "image_gallery",
+        "tag": "Slide 5 visuals",
+        "images": [
+          {
+            "src": "media/image5.png",
+            "alt": "DEBIT CARD BENEFITS icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "DEBIT CARD BENEFITS point 1 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "DEBIT CARD BENEFITS point 2 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "DEBIT CARD BENEFITS point 3 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "DEBIT CARD BENEFITS point 4 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "DEBIT CARD BENEFITS point 5 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "DEBIT CARD BENEFITS point 6 icon"
+          },
+          {
+            "src": "media/image1.png",
+            "alt": "BENEFITS ON A/C icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "BENEFITS ON A/C point 1 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "BENEFITS ON A/C point 2 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "BENEFITS ON A/C point 3 icon"
+          },
+          {
+            "src": "media/image8.png",
+            "alt": "OTHER PROD. BENEFITS icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "OTHER PROD. BENEFITS point 1 icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "OTHER PROD. BENEFITS point 2 icon"
+          },
+          {
+            "src": "media/image9.png",
+            "alt": "LOAN OFFERS icon"
+          },
+          {
+            "src": "media/image7.png",
+            "alt": "LOAN OFFERS point 1 icon"
+          }
+        ]
+      },
+      {
         "type": "card",
         "tag": "Slide 6",
         "heading": "Savings Max Account (contd.): eligibility and minimum balance requirement",
@@ -2784,20 +2950,46 @@ var COURSE_CHAPTERS = [
         }
       },
       {
+        "type": "image_gallery",
+        "tag": "Slide 6 visuals",
+        "images": [
+          {
+            "src": "media/image10.png",
+            "alt": "Eligibility icon"
+          },
+          {
+            "src": "media/image11.png",
+            "alt": "Chip icon"
+          },
+          {
+            "src": "media/image12.png",
+            "alt": "Chip icon"
+          },
+          {
+            "src": "media/image13.png",
+            "alt": "Chip icon"
+          },
+          {
+            "src": "media/image2.png",
+            "alt": "Stat icon"
+          }
+        ]
+      },
+      {
         "type": "quiz_mcq",
         "id": "ai_scenario_quiz",
         "title": "Mastery Scenario Knowledge Check",
         "questions": [
           {
-            "q": "A customer wants convenient everyday banking, is unsure what balance they can maintain, and asks whether Savings Max insurance cover starts automatically. What should you do?",
+            "q": "A customer maintains a substantial balance, asks about Savings Max\u2019s FD feature, and is attracted by the insurance cover mentioned in a promotion. What is the best next step?",
             "options": [
-              "Explore the customer\u2019s banking habits and likely balance, compare suitable account options, explain the applicable balance requirements, and verify insurance eligibility and activation conditions before making any assurance.",
-              "Recommend Savings Max immediately and say the insurance cover applies as soon as the account is opened.",
-              "Quote the Regular Savings ATM transaction details from memory and assume the stated limits apply at every bank.",
-              "Avoid discussing the customer\u2019s needs or product conditions and ask them to choose an account on their own."
+              "Explore whether Savings Max fits the customer\u2019s needs, explain the stated AMB and Money Maximiser feature, and verify current thresholds, eligibility, and insurance activation conditions before quoting specifics.",
+              "Recommend Savings Max immediately and assure the customer that the FD conversion and maximum insurance cover apply automatically to every account.",
+              "Recommend a Speciale product because premium accounts always provide better value, without asking about the customer\u2019s needs or checking product eligibility.",
+              "Avoid discussing product features and ask the customer to choose an account without further guidance."
             ],
             "correct": 0,
-            "explanation": "A needs-based recommendation connects the customer\u2019s actual banking habits and likely balance to the right product. Clearly explaining applicable balance requirements helps prevent surprises, while checking current insurance eligibility and activation conditions avoids making an unsupported promise. ATM charges and limits should also be verified rather than inferred from incomplete information."
+            "explanation": "This approach connects the product to the customer\u2019s balance and stated interests while avoiding unsupported guarantees. Savings Max is outlined with a Rs. 25,000 AMB requirement and a Money Maximiser facility, but the precise conversion threshold and insurance activation conditions are not specified here and must be verified against current terms. A needs-led recommendation with accurate disclosures supports customer trust and reduces mis-selling risk."
           }
         ]
       }
@@ -2877,21 +3069,21 @@ var COURSE_CHAPTERS = [
         "wordBank": [
           "Average Monthly Balance (AMB)",
           "Money Maximiser",
-          "Platinum Debit Card",
-          "Demat account"
+          "Demat",
+          "Speciale Activ"
         ],
         "items": [
           {
-            "prompt": "The balance requirement described for Savings Max is an _______ of Rs.25,000.",
+            "prompt": "The stated Savings Max balance requirement is Rs. 25,000 as _______.",
             "answer": "Average Monthly Balance (AMB)"
           },
           {
-            "prompt": "Savings Max includes a _______ facility that can automatically convert eligible balance to an FD when it reaches the applicable threshold.",
+            "prompt": "Savings Max may use the _______ facility to convert balance to an FD when the applicable threshold is reached.",
             "answer": "Money Maximiser"
           },
           {
-            "prompt": "The outline lists a free lifetime _______ for the primary Savings Max account holder.",
-            "answer": "Platinum Debit Card"
+            "prompt": "The Regular Savings Account outline mentions a first-year annual maintenance charge waiver on a new _______ account.",
+            "answer": "Demat"
           }
         ]
       }
@@ -2913,6 +3105,16 @@ var COURSE_CHAPTERS = [
           "type": "tip",
           "text": "<strong>Facilitator Insight:</strong> Now, let's look at Speciale Savings, our premium savings range. The Speciale range offers premium benefits based on the customer's profile. Let's see the range, and why it's worth pitching."
         }
+      },
+      {
+        "type": "image_gallery",
+        "tag": "Slide 8 visuals",
+        "images": [
+          {
+            "src": "media/image14.png",
+            "alt": "Sub icon"
+          }
+        ]
       },
       {
         "type": "card",
@@ -2954,6 +3156,28 @@ var COURSE_CHAPTERS = [
           "type": "tip",
           "text": "<strong>Facilitator Insight:</strong> What are our premium savings offerings? The new premium products are: the Speciale Activ account, also called the Home Loan Nav Enabler; the Speciale Salary account, in Platinum and Gold; Savings Plus, also known as 5 pe 5; and the Speciale Women's Gold account. Our other premium"
         }
+      },
+      {
+        "type": "image_gallery",
+        "tag": "Slide 9 visuals",
+        "images": [
+          {
+            "src": "media/image15.png",
+            "alt": "Speciale Activ Savings Account icon"
+          },
+          {
+            "src": "media/image16.png",
+            "alt": "Salary Speciale\u2019 program icon"
+          },
+          {
+            "src": "media/image17.png",
+            "alt": "Savings Plus Plan icon"
+          },
+          {
+            "src": "media/image18.png",
+            "alt": "Speciale Senior Citizen Account icon"
+          }
+        ]
       },
       {
         "type": "card",
@@ -3010,26 +3234,36 @@ var COURSE_CHAPTERS = [
         }
       },
       {
+        "type": "image_gallery",
+        "tag": "Slide 10 visuals",
+        "images": [
+          {
+            "src": "media/image19.png",
+            "alt": "Exclusive icon"
+          }
+        ]
+      },
+      {
         "type": "quiz_match",
         "id": "ai_match_drill",
         "title": "Concept & Operational Impact Matching",
         "options": [
           "Regular Savings Account",
           "Savings Max",
-          "Speciale Savings"
+          "Speciale Activ Savings Account"
         ],
         "pairs": [
           {
-            "left": "A customer wants an account described as supporting day-to-day banking needs and 24\u00d77 access.",
+            "left": "A customer wants a day-to-day banking account with 24\u00d77 access and asks about the applicable location-based balance requirement.",
             "answer": "Regular Savings Account"
           },
           {
-            "left": "A customer can meet the stated Rs.25,000 AMB and is interested in account, debit card, and other product benefits.",
+            "left": "A customer is interested in a stated Rs. 25,000 AMB requirement and a balance-linked FD feature.",
             "answer": "Savings Max"
           },
           {
-            "left": "A customer may benefit from a premium offering aligned to their profile or profession, with potential for broader product bundling.",
-            "answer": "Speciale Savings"
+            "left": "A customer has an HDFC Bank Home Loan and wants to explore rewards connected with paying home loan EMIs.",
+            "answer": "Speciale Activ Savings Account"
           }
         ]
       }
@@ -3043,12 +3277,16 @@ var COURSE_CHAPTERS = [
     "subtitle": "Interactive Learning & Key Concepts",
     "blocks": [
       {
-        "type": "card",
-        "tag": "Slide 11",
-        "heading": "Play the video to learn all the steps to open a physical account.",
-        "imageSrc": null,
-        "body": "",
-        "bullets": null
+        "type": "video_placeholder",
+        "id": "vid_s11",
+        "badge": "VIDEO WALKTHROUGH",
+        "duration": "4m 30s",
+        "title": "Play the video to learn all the steps to open a physical account.",
+        "embedUrl": "media/media1.mp4",
+        "watchFor": [
+          "Key operational steps, framework implementation, and customer interactions.",
+          "Zero-defect compliance standards and quality verification."
+        ]
       }
     ]
   },
@@ -3060,12 +3298,16 @@ var COURSE_CHAPTERS = [
     "subtitle": "Interactive Learning & Key Concepts",
     "blocks": [
       {
-        "type": "card",
-        "tag": "Slide 12",
-        "heading": "One Account Four Checkpoints",
-        "imageSrc": null,
-        "body": "",
-        "bullets": null
+        "type": "video_placeholder",
+        "id": "vid_s12",
+        "badge": "VIDEO WALKTHROUGH",
+        "duration": "4m 30s",
+        "title": "One Account Four Checkpoints",
+        "embedUrl": "media/media2.mp4",
+        "watchFor": [
+          "Key operational steps, framework implementation, and customer interactions.",
+          "Zero-defect compliance standards and quality verification."
+        ]
       }
     ]
   },
@@ -3080,7 +3322,7 @@ var COURSE_CHAPTERS = [
         "type": "card",
         "tag": "Slide 13",
         "heading": "Click here to check your knowledge.",
-        "imageSrc": null,
+        "imageSrc": "media/image22.png",
         "body": "",
         "bullets": null
       },
@@ -3184,12 +3426,16 @@ var COURSE_CHAPTERS = [
     "subtitle": "Interactive Learning & Key Concepts",
     "blocks": [
       {
-        "type": "card",
-        "tag": "Slide 17",
-        "heading": "Video- For Demo purpose- Marathi",
-        "imageSrc": null,
-        "body": "",
-        "bullets": null
+        "type": "video_placeholder",
+        "id": "vid_s17",
+        "badge": "VIDEO WALKTHROUGH",
+        "duration": "4m 30s",
+        "title": "Video- For Demo purpose- Marathi",
+        "embedUrl": "media/media3.mp4",
+        "watchFor": [
+          "Key operational steps, framework implementation, and customer interactions.",
+          "Zero-defect compliance standards and quality verification."
+        ]
       }
     ]
   },
@@ -3201,12 +3447,16 @@ var COURSE_CHAPTERS = [
     "subtitle": "Interactive Learning & Key Concepts",
     "blocks": [
       {
-        "type": "card",
-        "tag": "Slide 18",
-        "heading": "Video- For Demo purpose- Hindi",
-        "imageSrc": null,
-        "body": "",
-        "bullets": null
+        "type": "video_placeholder",
+        "id": "vid_s18",
+        "badge": "VIDEO WALKTHROUGH",
+        "duration": "4m 30s",
+        "title": "Video- For Demo purpose- Hindi",
+        "embedUrl": "media/media4.mp4",
+        "watchFor": [
+          "Key operational steps, framework implementation, and customer interactions.",
+          "Zero-defect compliance standards and quality verification."
+        ]
       }
     ]
   },
@@ -3218,12 +3468,16 @@ var COURSE_CHAPTERS = [
     "subtitle": "Interactive Learning & Key Concepts",
     "blocks": [
       {
-        "type": "card",
-        "tag": "Slide 19",
-        "heading": "Video- For Demo purpose - Telugu",
-        "imageSrc": null,
-        "body": "",
-        "bullets": null
+        "type": "video_placeholder",
+        "id": "vid_s19",
+        "badge": "VIDEO WALKTHROUGH",
+        "duration": "4m 30s",
+        "title": "Video- For Demo purpose - Telugu",
+        "embedUrl": "media/media5.mp4",
+        "watchFor": [
+          "Key operational steps, framework implementation, and customer interactions.",
+          "Zero-defect compliance standards and quality verification."
+        ]
       }
     ]
   },
@@ -3772,6 +4026,24 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           <img src="${block.src}" alt="${escapeHtml(block.alt)}" loading="lazy" />
           ${block.caption ? `<figcaption class="visual-caption">📊 ${block.caption}</figcaption>` : ''}
         </figure>
+      `;
+    }
+
+    if (block.type === 'image_gallery') {
+      const images = Array.isArray(block.images) ? block.images : [];
+      if (!images.length) return '';
+      return `
+        <section class="ppt-image-gallery" aria-label="${escapeHtml(block.tag || 'Slide visuals')}">
+          ${block.tag ? `<span class="card-tag">${escapeHtml(block.tag)}</span>` : ''}
+          <div class="ppt-image-gallery-grid">
+            ${images.map((image, index) => `
+              <figure class="ppt-image-gallery-item" key="${index}">
+                <img src="${escapeHtml(image.src || '')}" alt="${escapeHtml(image.alt || '')}" loading="lazy" />
+                ${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ''}
+              </figure>
+            `).join('')}
+          </div>
+        </section>
       `;
     }
 

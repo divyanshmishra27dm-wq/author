@@ -506,6 +506,24 @@
       `;
     }
 
+    if (block.type === 'image_gallery') {
+      const images = Array.isArray(block.images) ? block.images : [];
+      if (!images.length) return '';
+      return `
+        <section class="ppt-image-gallery" aria-label="${escapeHtml(block.tag || 'Slide visuals')}">
+          ${block.tag ? `<span class="card-tag">${escapeHtml(block.tag)}</span>` : ''}
+          <div class="ppt-image-gallery-grid">
+            ${images.map((image, index) => `
+              <figure class="ppt-image-gallery-item" key="${index}">
+                <img src="${escapeHtml(image.src || '')}" alt="${escapeHtml(image.alt || '')}" loading="lazy" />
+                ${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ''}
+              </figure>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
     if (block.type === 'think') {
       return `
         <section class="card">

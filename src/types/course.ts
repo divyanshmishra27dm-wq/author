@@ -222,6 +222,7 @@ export interface ChapterBlock {
     | 'boxes'
     | 'collapsible_boxes'
     | 'image'
+    | 'image_gallery'
     | 'url_redirect';
 
   // Common card fields
@@ -293,6 +294,7 @@ export interface ChapterBlock {
   imageUrl?: string;
   alt?: string;
   caption?: string;
+  images?: { src: string; alt?: string }[];
 }
 
 export interface CourseChapter {
