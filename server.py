@@ -1,4 +1,5 @@
 import os
+import sys
 import shutil
 import tempfile
 import base64
@@ -563,11 +564,36 @@ async def convert_pptx_endpoint(file: UploadFile = File(...)):
                 f.write(chunk)
 
         is_zip = safe_filename.lower().endswith(".zip")
+        result_json_path = os.path.join(temp_dir, "_convert_result.json")
+        converter_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "converter.py")
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            converter_script,
+            "--api-convert",
+            temp_file_path,
+            temp_dir,
+            result_json_path,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout_bytes, stderr_bytes = await asyncio.wait_for(proc.communicate(), timeout=240)
+        except asyncio.TimeoutError:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            await proc.communicate()
+            raise RuntimeError("Conversion timed out after 240 seconds")
+        if proc.returncode != 0 or not os.path.exists(result_json_path):
+            err_tail = (stderr_bytes or stdout_bytes or b"").decode("utf-8", errors="replace")[-1000:]
+            raise RuntimeError(f"Conversion subprocess failed (exit {proc.returncode}): {err_tail}")
+        with open(result_json_path, "r", encoding="utf-8") as rf:
+            result = json.load(rf)
+
         if is_zip:
-            result = await asyncio.to_thread(ingest_scorm_zip, temp_file_path, output_dir=temp_dir)
             base_name = result.get("course_name") or result.get("filename") or os.path.splitext(safe_filename)[0]
         else:
-            result = await asyncio.to_thread(convert_pptx_to_b2b, temp_file_path, output_dir=temp_dir)
             base_name = os.path.splitext(safe_filename)[0]
 
         clean_base = re.sub(r'[^a-zA-Z0-9_\- ]', '_', base_name).strip() or "Uploaded_Course"

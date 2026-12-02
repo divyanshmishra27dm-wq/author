@@ -57,9 +57,51 @@ def pptx_media_prefix(pptx_path):
     return digest.hexdigest()[:10]
 
 
+def _get_container_memory_limit_mb():
+    """Return container/system RAM limit in MB, or None if unknown."""
+    for cg_path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            if os.path.exists(cg_path):
+                with open(cg_path, "r", encoding="utf-8") as f:
+                    raw = f.read().strip()
+                if raw and raw != "max":
+                    val = int(raw)
+                    if 0 < val < (1 << 60):
+                        return val / (1024 * 1024)
+        except Exception:
+            pass
+    try:
+        if hasattr(os, "sysconf"):
+            pages = os.sysconf("SC_PHYS_PAGES")
+            page_size = os.sysconf("SC_PAGE_SIZE")
+            if pages > 0 and page_size > 0:
+                return (pages * page_size) / (1024 * 1024)
+    except Exception:
+        pass
+    return None
+
+
+def _build_lightweight_pptx_for_render(pptx_path, render_dir):
+    """Create a temp PPTX without large embedded video/audio blobs so LibreOffice uses minimal RAM."""
+    stripped_path = os.path.join(render_dir, "render_input.pptx")
+    media_exts = (".mp4", ".mov", ".avi", ".wmv", ".mkv", ".webm", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg")
+    with zipfile.ZipFile(pptx_path, "r") as zin, zipfile.ZipFile(stripped_path, "w", compression=zipfile.ZIP_STORED) as zout:
+        for info in zin.infolist():
+            lower = info.filename.lower()
+            if "ppt/media/" in lower and lower.endswith(media_exts) and info.file_size > 256 * 1024:
+                continue
+            with zin.open(info, "r") as src:
+                zout.writestr(info, src.read())
+    return stripped_path
+
+
 def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
     """Render every PPT slide as a 16:9 PNG to preserve the original slide visually."""
     slide_image_map = {}
+    if os.getenv("SKIP_FULL_SLIDE_RENDER") == "1":
+        print("Full-slide rendering skipped via SKIP_FULL_SLIDE_RENDER=1")
+        return slide_image_map
+
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if not soffice:
         print("Full-slide rendering unavailable: LibreOffice/soffice was not found")
@@ -70,7 +112,26 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
     render_dir = tempfile.mkdtemp(prefix="pptx_render_")
     profile_dir = tempfile.mkdtemp(prefix="lo_profile_")
     try:
-        result = subprocess.run(
+        render_input = pptx_path
+        pptx_size_mb = os.path.getsize(pptx_path) / (1024 * 1024)
+        if pptx_size_mb > 8:
+            try:
+                render_input = _build_lightweight_pptx_for_render(pptx_path, render_dir)
+            except Exception as strip_err:
+                print(f"Note: lightweight PPTX prep skipped: {strip_err}")
+                render_input = pptx_path
+
+        effective_mb = os.path.getsize(render_input) / (1024 * 1024)
+        mem_limit_mb = _get_container_memory_limit_mb()
+        if mem_limit_mb is not None and (
+            (mem_limit_mb <= 600 and effective_mb > 5) or
+            (mem_limit_mb <= 1024 and effective_mb > 12)
+        ):
+            print(f"Skipping full-slide LibreOffice render ({effective_mb:.1f} MB deck on {mem_limit_mb:.0f} MB host) to avoid OOM")
+            return slide_image_map
+
+        import signal
+        proc = subprocess.Popen(
             [
                 soffice,
                 "--headless",
@@ -84,14 +145,26 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
                 "pdf",
                 "--outdir",
                 render_dir,
-                pptx_path,
+                render_input,
             ],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=45
+            start_new_session=True,
         )
-        if result.returncode != 0:
-            print(f"Full-slide PDF render failed: {result.stderr[-500:]}")
+        try:
+            stdout_data, stderr_data = proc.communicate(timeout=45)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except Exception:
+                proc.kill()
+            proc.communicate()
+            print("Full-slide PDF render timed out after 45s; killed soffice process group")
+            return slide_image_map
+
+        if proc.returncode != 0:
+            print(f"Full-slide PDF render failed: {(stderr_data or '')[-500:]}")
             return slide_image_map
 
         pdf_path = next((os.path.join(render_dir, name) for name in os.listdir(render_dir)
@@ -108,6 +181,7 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
 
         document = fitz.open(pdf_path)
         try:
+            import gc
             matrix = fitz.Matrix(1.25, 1.25)
             for slide_index in range(document.page_count):
                 page = document.load_page(slide_index)
@@ -117,6 +191,12 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
                 pixmap.save(target)
                 pixmap = None
                 slide_image_map[slide_index] = f"media/{filename}"
+                if (slide_index + 1) % 8 == 0:
+                    try:
+                        fitz.TOOLS.store_shrink(100)
+                    except Exception:
+                        pass
+                    gc.collect()
         finally:
             document.close()
         print(f"Rendered {len(slide_image_map)} complete PPT slides as PNG images")
@@ -154,8 +234,8 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                         continue
                     media_name = f"{deck_id}_{bname}"
                     target_file = os.path.join(dest_dir, media_name)
-                    with open(target_file, "wb") as f:
-                        f.write(z.read(name))
+                    with z.open(name) as src, open(target_file, "wb") as f:
+                        shutil.copyfileobj(src, f, 1024 * 1024)
                     if media_name not in all_media:
                         all_media.append(media_name)
 
@@ -2425,6 +2505,17 @@ def convert_pptx_to_b2b(pptx_path, output_dir=None, build_scorm=False):
     }
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 5 and sys.argv[1] == "--api-convert":
+        input_path = sys.argv[2]
+        out_dir = sys.argv[3]
+        result_json_path = sys.argv[4]
+        if input_path.lower().endswith(".zip"):
+            res = ingest_scorm_zip(input_path, output_dir=out_dir)
+        else:
+            res = convert_pptx_to_b2b(input_path, output_dir=out_dir)
+        with open(result_json_path, "w", encoding="utf-8") as rf:
+            json.dump(res, rf, ensure_ascii=False)
+        sys.exit(0)
     if len(sys.argv) < 2:
         print("Usage: python3 converter.py <presentation.pptx> [output_dir]")
         sys.exit(1)
