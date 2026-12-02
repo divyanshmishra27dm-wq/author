@@ -210,6 +210,7 @@ export interface ChapterBlock {
   id?: string;
   type: 
     | 'card' 
+    | 'section_hero'
     | 'think' 
     | 'accordion' 
     | 'video_placeholder' 
@@ -220,7 +221,12 @@ export interface ChapterBlock {
     | 'action_commitment' 
     | 'flashcards' 
     | 'boxes'
+    | 'card_grid'
+    | 'box_grid'
     | 'collapsible_boxes'
+    | 'table'
+    | 'stats'
+    | 'stat_grid'
     | 'image'
     | 'image_gallery'
     | 'url_redirect';
@@ -240,6 +246,9 @@ export interface ChapterBlock {
     headers: string[];
     rows: string[][];
   };
+  headers?: string[];
+  rows?: string[][];
+  stats?: { value: string; label: string }[];
 
   // URL redirect / Link slide fields
   url?: string;

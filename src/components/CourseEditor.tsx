@@ -5,7 +5,7 @@ import {
   List, Eye, Save, RefreshCw, Copy, BookOpen, Check,
   ChevronDown, ChevronUp, MessageSquare, ExternalLink, ShieldCheck,
   Volume2, Upload, Headphones, RotateCw, LayoutGrid, Image as ImageIcon,
-  X, CheckSquare
+  X, CheckSquare, Undo2, RotateCcw
 } from 'lucide-react';
 import {
   RichCourseData,
@@ -60,19 +60,19 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
 
   return (
     <div className={`rounded-xl border p-3.5 transition-all ${hasImage
-      ? 'border-pink-500/40 bg-gradient-to-r from-pink-950/40 via-slate-900/80 to-slate-900 border-l-4 border-l-pink-500 shadow-md shadow-pink-950/20'
-      : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
+      ? 'border-pink-200 bg-gradient-to-r from-pink-50 via-white to-white border-l-4 border-l-pink-500 shadow-md shadow-pink-100'
+      : 'border-slate-200 bg-slate-50 hover:border-slate-300'
       }`}>
       <div className="flex items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2">
-          <div className={`p-1 rounded-md ${hasImage ? 'bg-pink-500/20 text-pink-300' : 'bg-slate-800 text-slate-400'}`}>
+          <div className={`p-1 rounded-md ${hasImage ? 'bg-pink-100 text-pink-800' : 'bg-slate-100 text-slate-600'}`}>
             <ImageIcon className="h-3.5 w-3.5" />
           </div>
-          <span className="text-xs font-bold text-slate-200">
+          <span className="text-xs font-bold text-slate-800">
             {title}
           </span>
           {hasImage ? (
-            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               Image Placed &amp; Visible
             </span>
@@ -87,7 +87,7 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
           <button
             type="button"
             onClick={() => onUpdateImage({ imageSrc: '', src: '', imageUrl: '', caption: '', alt: '' })}
-            className="text-[11px] font-semibold text-red-400 hover:text-red-300 transition-colors flex items-center gap-1"
+            className="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors flex items-center gap-1"
             title="Remove image from this section"
           >
             <X className="h-3 w-3" />
@@ -99,11 +99,11 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
       {hasImage ? (
         <div className="space-y-3">
           {/* Live Section Image Preview */}
-          <div className="relative group rounded-xl border border-slate-700/80 bg-slate-950 p-2.5 flex flex-col items-center justify-center overflow-hidden">
+          <div className="relative group rounded-xl border border-slate-300 bg-white p-2.5 flex flex-col items-center justify-center overflow-hidden">
             <img
               src={getSafeDisplaySrc(imageSrc)}
               alt={alt || 'Placed section image'}
-              className="max-h-52 w-auto max-w-full rounded-lg object-contain shadow-lg border border-slate-800/80 bg-slate-900/50"
+              className="max-h-52 w-auto max-w-full rounded-lg object-contain shadow-lg border border-slate-200 bg-slate-50"
               onError={(e) => {
                 const target = e.currentTarget;
                 const state = Number(target.dataset.fallbackStep || 0);
@@ -130,18 +130,18 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
               }}
             />
             {caption && (
-              <div className="mt-2 text-center text-xs font-semibold text-slate-300 bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-full">
+              <div className="mt-2 text-center text-xs font-semibold text-slate-700 bg-white/95 border border-slate-200 px-3 py-1 rounded-full">
                 📊 {caption}
               </div>
             )}
-            <div className="text-[10px] text-slate-400 mt-1 truncate max-w-full font-mono">
+            <div className="text-[10px] text-slate-600 mt-1 truncate max-w-full font-mono">
               Source: {imageSrc}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
                 Image Caption / Label
               </label>
               <input
@@ -149,11 +149,11 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
                 value={caption}
                 onChange={(e) => onUpdateImage({ caption: e.target.value })}
                 placeholder="e.g. Workflow Steps or Product Comparison Table"
-                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:border-pink-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
                 Image Alt Description
               </label>
               <input
@@ -161,12 +161,12 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
                 value={alt}
                 onChange={(e) => onUpdateImage({ alt: e.target.value })}
                 placeholder="Short description for accessibility"
-                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:border-pink-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200">
             <label className={`cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${isUploading
               ? 'bg-pink-600/50 text-white cursor-wait animate-pulse'
               : 'bg-pink-600 hover:bg-pink-500 text-white shadow-sm'
@@ -191,7 +191,7 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
             <button
               type="button"
               onClick={() => setShowUrlInput(!showUrlInput)}
-              className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 transition-colors"
+              className="text-xs text-slate-600 hover:text-slate-900 px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 transition-colors"
             >
               {showUrlInput ? 'Hide URL' : 'Edit URL / Path'}
             </button>
@@ -204,7 +204,7 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
                 value={urlVal}
                 onChange={(e) => setUrlVal(e.target.value)}
                 placeholder="media/image1.png or https://..."
-                className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white font-mono"
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 font-mono"
               />
               <button
                 type="button"
@@ -220,14 +220,14 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
           )}
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-xl border border-dashed border-slate-800 hover:border-pink-500/40 bg-slate-900/40 transition-colors">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-xl border border-dashed border-slate-200 hover:border-pink-200 bg-slate-50 transition-colors">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-pink-500/10 border border-pink-500/20 text-pink-400 flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-lg bg-pink-50 border border-pink-200 text-pink-600 flex items-center justify-center shrink-0">
               <ImageIcon className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-200">Add an image to this section</p>
-              <p className="text-[11px] text-slate-400">Upload any PNG, JPG, WebP, or SVG. It will appear directly in this section.</p>
+              <p className="text-xs font-bold text-slate-800">Add an image to this section</p>
+              <p className="text-[11px] text-slate-600">Upload any PNG, JPG, WebP, or SVG. It will appear directly in this section.</p>
             </div>
           </div>
 
@@ -256,20 +256,20 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
             <button
               type="button"
               onClick={() => setShowUrlInput(!showUrlInput)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
             >
               Paste Link
             </button>
           </div>
 
           {showUrlInput && (
-            <div className="w-full pt-2 border-t border-slate-800 flex items-center gap-1.5">
+            <div className="w-full pt-2 border-t border-slate-200 flex items-center gap-1.5">
               <input
                 type="text"
                 value={urlVal}
                 onChange={(e) => setUrlVal(e.target.value)}
                 placeholder="media/image1.png or https://..."
-                className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white font-mono"
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 font-mono"
               />
               <button
                 type="button"
@@ -291,12 +291,560 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
   );
 };
 
+interface BoxesGridEditorProps {
+  boxes: BoxItem[];
+  boxGridCols?: number;
+  onChange: (boxes: BoxItem[], boxGridCols?: number) => void;
+}
+
+const BoxesGridEditor: React.FC<BoxesGridEditorProps> = ({ boxes, boxGridCols, onChange }) => {
+  const addBox = () => {
+    const newBox: BoxItem = {
+      title: 'New Feature or Value Pillar',
+      badge: String(boxes.length + 1).padStart(2, '0'),
+      badgeColor: 'blue',
+      desc: 'Clear, concise description of this feature or product benefit.',
+      bullets: [],
+      highlight: false
+    };
+    onChange([...boxes, newBox], boxGridCols);
+  };
+
+  return (
+    <div className="space-y-3 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="text-xs font-bold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
+          <LayoutGrid className="h-3.5 w-3.5" />
+          Boxes ({boxes.length})
+        </label>
+        <div className="flex items-center gap-2">
+          <select
+            value={boxGridCols || ''}
+            onChange={(e) => onChange(boxes, e.target.value ? Number(e.target.value) : undefined)}
+            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
+            title="Grid columns in player"
+          >
+            <option value="">Auto Columns</option>
+            <option value="2">2 Columns</option>
+            <option value="3">3 Columns</option>
+            <option value="4">4 Columns</option>
+          </select>
+          <button
+            type="button"
+            onClick={addBox}
+            className="text-xs font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Box</span>
+          </button>
+        </div>
+      </div>
+
+      {boxes.map((box, bxIdx) => (
+        <div key={bxIdx} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+            <span className="text-[11px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-md">
+              Box #{bxIdx + 1}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={bxIdx === 0}
+                onClick={() => {
+                  const copy = [...boxes];
+                  [copy[bxIdx - 1], copy[bxIdx]] = [copy[bxIdx], copy[bxIdx - 1]];
+                  onChange(copy, boxGridCols);
+                }}
+                title="Move Up"
+                className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+              >
+                <ArrowUp className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                disabled={bxIdx === boxes.length - 1}
+                onClick={() => {
+                  const copy = [...boxes];
+                  [copy[bxIdx + 1], copy[bxIdx]] = [copy[bxIdx], copy[bxIdx + 1]];
+                  onChange(copy, boxGridCols);
+                }}
+                title="Move Down"
+                className="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+              >
+                <ArrowDown className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const copy = [...boxes];
+                  copy.splice(bxIdx + 1, 0, JSON.parse(JSON.stringify(copy[bxIdx])));
+                  onChange(copy, boxGridCols);
+                }}
+                title="Duplicate Box"
+                className="p-1 text-slate-600 hover:text-slate-900"
+              >
+                <Copy className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange(boxes.filter((_, idx) => idx !== bxIdx), boxGridCols)}
+                title="Delete Box"
+                className="p-1 text-slate-500 hover:text-red-600"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="sm:col-span-2">
+              <label className="text-[10px] font-bold text-slate-600 block mb-1 uppercase tracking-wider">
+                Box Title
+              </label>
+              <input
+                type="text"
+                value={box.title || ''}
+                onChange={(e) => {
+                  const copy = [...boxes];
+                  copy[bxIdx] = { ...copy[bxIdx], title: e.target.value };
+                  onChange(copy, boxGridCols);
+                }}
+                placeholder="e.g. High Daily Limits"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-600 block mb-1 uppercase tracking-wider">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={box.badge || ''}
+                onChange={(e) => {
+                  const copy = [...boxes];
+                  copy[bxIdx] = { ...copy[bxIdx], badge: e.target.value };
+                  onChange(copy, boxGridCols);
+                }}
+                placeholder="e.g. 01 or POPULAR"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Style Variant:</span>
+            <button
+              type="button"
+              onClick={() => {
+                const copy = [...boxes];
+                copy[bxIdx] = { ...copy[bxIdx], highlight: false, gold: false, green: false };
+                onChange(copy, boxGridCols);
+              }}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${!box.highlight && !box.gold && !box.green
+                ? 'bg-slate-200 text-slate-900 border-slate-300'
+                : 'bg-white text-slate-600 border-slate-200 hover:text-slate-800'
+                }`}
+            >
+              Standard
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const copy = [...boxes];
+                copy[bxIdx] = { ...copy[bxIdx], highlight: !copy[bxIdx].highlight, gold: false, green: false };
+                onChange(copy, boxGridCols);
+              }}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${box.highlight
+                ? 'bg-blue-600 text-white border-blue-400'
+                : 'bg-blue-50 text-blue-700 border-blue-200 hover:border-blue-700'
+                }`}
+            >
+              Highlight Blue
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const copy = [...boxes];
+                copy[bxIdx] = { ...copy[bxIdx], gold: !copy[bxIdx].gold, highlight: false, green: false };
+                onChange(copy, boxGridCols);
+              }}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${box.gold
+                ? 'bg-amber-600 text-white border-amber-400'
+                : 'bg-amber-50 text-amber-800 border-amber-200 hover:border-amber-700'
+                }`}
+            >
+              Gold Accent
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const copy = [...boxes];
+                copy[bxIdx] = { ...copy[bxIdx], green: !copy[bxIdx].green, highlight: false, gold: false };
+                onChange(copy, boxGridCols);
+              }}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${box.green
+                ? 'bg-emerald-600 text-white border-emerald-400'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:border-emerald-700'
+                }`}
+            >
+              Green Accent
+            </button>
+          </div>
+
+          <div>
+            <label className="text-[10px] font-bold text-slate-600 block mb-1 uppercase tracking-wider">
+              Description / Body
+            </label>
+            <textarea
+              rows={2}
+              value={box.desc || ''}
+              onChange={(e) => {
+                const copy = [...boxes];
+                copy[bxIdx] = { ...copy[bxIdx], desc: e.target.value };
+                onChange(copy, boxGridCols);
+              }}
+              placeholder="Summary of this pillar or feature..."
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold text-slate-600 block uppercase tracking-wider">
+              Box Bullet Points:
+            </label>
+            {(box.bullets || []).map((bullet, buIdx) => (
+              <div key={buIdx} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={bullet}
+                  onChange={(e) => {
+                    const copy = [...boxes];
+                    const bCopy = [...(copy[bxIdx].bullets || [])];
+                    bCopy[buIdx] = e.target.value;
+                    copy[bxIdx] = { ...copy[bxIdx], bullets: bCopy };
+                    onChange(copy, boxGridCols);
+                  }}
+                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs text-slate-800"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const copy = [...boxes];
+                    copy[bxIdx] = {
+                      ...copy[bxIdx],
+                      bullets: (copy[bxIdx].bullets || []).filter((_, idx) => idx !== buIdx)
+                    };
+                    onChange(copy, boxGridCols);
+                  }}
+                  className="p-1 text-slate-500 hover:text-red-600"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                const copy = [...boxes];
+                copy[bxIdx] = {
+                  ...copy[bxIdx],
+                  bullets: [...(copy[bxIdx].bullets || []), 'New guideline or benefit']
+                };
+                onChange(copy, boxGridCols);
+              }}
+              className="text-[11px] font-semibold text-sky-600 hover:underline pt-0.5"
+            >
+              + Add Bullet Point
+            </button>
+          </div>
+        </div>
+      ))}
+
+      {boxes.length > 0 && (
+        <div className="mt-2 rounded-xl border border-sky-200 bg-white p-4">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
+              <Eye className="h-3.5 w-3.5" />
+              Live In-Editor Boxes Preview
+            </span>
+            <span className="text-[11px] text-slate-600">Rendered Layout</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {boxes.map((box, bxIdx) => (
+              <div
+                key={bxIdx}
+                className={`rounded-xl border p-4 bg-white transition-all ${box.highlight
+                  ? 'border-blue-500 shadow-sm'
+                  : box.gold
+                    ? 'border-amber-500/80 shadow-sm'
+                    : box.green
+                      ? 'border-emerald-500/80 shadow-sm'
+                      : 'border-slate-200'
+                  }`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h4 className="text-xs font-bold text-slate-900 leading-snug">
+                    {box.title || 'Untitled Box'}
+                  </h4>
+                  {box.badge && (
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${box.gold
+                      ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                      : box.green
+                        ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                        : 'bg-blue-100 text-blue-700 border border-blue-200'
+                      }`}>
+                      {box.badge}
+                    </span>
+                  )}
+                </div>
+                {box.desc && <p className="text-xs text-slate-700 mb-2 leading-relaxed">{box.desc}</p>}
+                {box.bullets && box.bullets.length > 0 && (
+                  <ul className="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                    {box.bullets.map((b, bi) => (
+                      <li key={bi}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface TableDataEditorProps {
+  headers: string[];
+  rows: string[][];
+  onChange: (table: { headers: string[]; rows: string[][] }) => void;
+  onRemove?: () => void;
+}
+
+const TableDataEditor: React.FC<TableDataEditorProps> = ({ headers, rows, onChange, onRemove }) => {
+  const [cellSize, setCellSize] = useState<'compact' | 'wide' | 'xl'>('compact');
+  const colCount = Math.max(headers.length, 1);
+
+  const minWidthClass =
+    cellSize === 'xl'
+      ? 'min-w-[280px]'
+      : cellSize === 'wide'
+        ? 'min-w-[200px]'
+        : 'min-w-[130px]';
+
+  const getRowsCount = (val: string, isHeader = false) => {
+    const charsPerLine = cellSize === 'xl' ? 36 : cellSize === 'wide' ? 24 : 16;
+    const lineCount = Math.max(isHeader ? 2 : 1, Math.ceil((val || '').length / charsPerLine));
+    const minRows = cellSize === 'xl' ? 3 : cellSize === 'wide' ? 2 : 2;
+    return Math.min(6, Math.max(minRows, lineCount));
+  };
+
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+          Comparison / Data Table ({rows.length} Rows × {headers.length} Cols)
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-lg border border-slate-300 bg-white p-0.5 text-[10px] font-bold">
+            <span className="px-1.5 text-slate-500 uppercase">Box Size:</span>
+            {([
+              ['compact', 'Normal'],
+              ['wide', 'Wide'],
+              ['xl', 'Extra Wide']
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setCellSize(key)}
+                className={`px-2 py-0.5 rounded-md transition-colors ${cellSize === key
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const nextHeaders = [...headers, `Column ${headers.length + 1}`];
+              const nextRows = rows.map(r => [...r, '']);
+              onChange({ headers: nextHeaders, rows: nextRows });
+            }}
+            className="text-[11px] font-semibold text-blue-600 hover:underline"
+          >
+            + Add Column
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange({ headers, rows: [...rows, Array(colCount).fill('')] })}
+            className="text-[11px] font-semibold text-emerald-700 hover:underline"
+          >
+            + Add Row
+          </button>
+          {onRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="text-[11px] font-semibold text-red-600 hover:underline"
+            >
+              Remove Table
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="overflow-x-auto pb-1">
+        <table className="w-full border-collapse text-xs">
+          <thead>
+            <tr>
+              {headers.map((h, hIdx) => (
+                <th key={hIdx} className="p-1 text-left align-top">
+                  <div className="flex items-start gap-1">
+                    <textarea
+                      rows={getRowsCount(h, true)}
+                      value={h}
+                      onChange={(e) => {
+                        const next = [...headers];
+                        next[hIdx] = e.target.value;
+                        onChange({ headers: next, rows });
+                      }}
+                      placeholder={`Header ${hIdx + 1}`}
+                      className={`w-full ${minWidthClass} resize rounded-md border border-slate-300 bg-blue-50 px-2 py-1.5 text-xs font-bold text-slate-900 leading-snug focus:border-blue-500 focus:outline-none`}
+                    />
+                    {headers.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextH = headers.filter((_, i) => i !== hIdx);
+                          const nextR = rows.map(r => r.filter((_, i) => i !== hIdx));
+                          onChange({ headers: nextH, rows: nextR });
+                        }}
+                        title="Remove Column"
+                        className="text-slate-400 hover:text-red-600 px-1 pt-1"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </th>
+              ))}
+              <th className="w-8" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, rIdx) => (
+              <tr key={rIdx}>
+                {headers.map((_, cIdx) => {
+                  const cellVal = row[cIdx] ?? '';
+                  return (
+                    <td key={cIdx} className="p-1 align-top">
+                      <textarea
+                        rows={getRowsCount(cellVal)}
+                        value={cellVal}
+                        onChange={(e) => {
+                          const nextRows = rows.map((r, ri) => {
+                            if (ri !== rIdx) return r;
+                            const copy = [...r];
+                            while (copy.length < headers.length) copy.push('');
+                            copy[cIdx] = e.target.value;
+                            return copy;
+                          });
+                          onChange({ headers, rows: nextRows });
+                        }}
+                        className={`w-full ${minWidthClass} resize rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 leading-snug focus:border-blue-500 focus:outline-none`}
+                      />
+                    </td>
+                  );
+                })}
+                <td className="p-1 text-center align-top">
+                  <button
+                    type="button"
+                    onClick={() => onChange({ headers, rows: rows.filter((_, i) => i !== rIdx) })}
+                    title="Delete Row"
+                    className="p-1 text-slate-400 hover:text-red-600"
+                  >
+                    ✕
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+interface StatsGridEditorProps {
+  stats: { value: string; label: string }[];
+  onChange: (stats: { value: string; label: string }[]) => void;
+}
+
+const StatsGridEditor: React.FC<StatsGridEditorProps> = ({ stats, onChange }) => (
+  <div className="space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+    <div className="flex items-center justify-between">
+      <label className="text-xs font-bold text-amber-800 uppercase tracking-wider">
+        Key Metrics / Stat Tiles ({stats.length})
+      </label>
+      <button
+        type="button"
+        onClick={() => onChange([...stats, { value: '₹25,000', label: 'Key Metric Label' }])}
+        className="text-xs font-bold text-amber-800 hover:text-amber-900 bg-white border border-amber-200 px-2.5 py-1 rounded-lg"
+      >
+        + Add Stat Tile
+      </button>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {stats.map((st, sIdx) => (
+        <div key={sIdx} className="flex items-center gap-2 rounded-lg border border-amber-200 bg-white p-2">
+          <input
+            type="text"
+            value={st.value || ''}
+            onChange={(e) => {
+              const copy = [...stats];
+              copy[sIdx] = { ...copy[sIdx], value: e.target.value };
+              onChange(copy);
+            }}
+            placeholder="Value (e.g. ₹10,000)"
+            className="w-28 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900"
+          />
+          <input
+            type="text"
+            value={st.label || ''}
+            onChange={(e) => {
+              const copy = [...stats];
+              copy[sIdx] = { ...copy[sIdx], label: e.target.value };
+              onChange(copy);
+            }}
+            placeholder="Metric description"
+            className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800"
+          />
+          <button
+            type="button"
+            onClick={() => onChange(stats.filter((_, i) => i !== sIdx))}
+            className="p-1 text-slate-400 hover:text-red-600"
+          >
+            ✕
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 interface CourseEditorProps {
   richCourse: RichCourseData;
   onUpdateRichCourse: (updated: RichCourseData) => void;
   onSyncPreview?: (targetChapterIndex?: number) => Promise<void>;
   onPreviewSlide: (index: number) => void;
   isSyncing?: boolean;
+  pendingChangesCount?: number;
+  canUndo?: boolean;
+  onUndo?: () => void;
+  onDiscardChanges?: () => void;
 }
 
 export const CourseEditor: React.FC<CourseEditorProps> = ({
@@ -304,7 +852,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
   onUpdateRichCourse,
   onSyncPreview,
   onPreviewSlide,
-  isSyncing = false
+  isSyncing = false,
+  pendingChangesCount = 0,
+  canUndo = false,
+  onUndo,
+  onDiscardChanges
 }) => {
   const [selectedChapterIndex, setSelectedChapterIndex] = useState(0);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -925,7 +1477,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
       heading: 'Process & Architecture Diagram',
       src: '',
       alt: 'Process workflow diagram',
-      caption: 'Process Architecture Diagram'
+      caption: ''
     };
     updateActiveChapter(ch => ({ ...ch, blocks: [...ch.blocks, newBlock] }));
   };
@@ -958,21 +1510,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
   });
 
   return (
-    <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] overflow-hidden bg-slate-950 text-slate-100">
+    <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] overflow-hidden bg-slate-50 text-slate-900">
       {/* ===================================================================== */}
       {/* LEFT SIDEBAR: Slide / Chapter Outline */}
       {/* ===================================================================== */}
-      <div className="w-full lg:w-84 border-r border-slate-800 bg-slate-900/60 flex flex-col h-auto lg:h-full shrink-0">
+      <div className="w-full lg:w-84 border-r border-slate-200 bg-white flex flex-col h-auto lg:h-full shrink-0">
         {/* Top Header */}
-        <div className="p-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-3.5 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-blue-400" />
+            <BookOpen className="h-4 w-4 text-blue-600" />
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                 Course Outline
               </h3>
-              <p className="text-[11px] text-slate-400">
-                {chapters.length} Chapters · {chapters.reduce((acc, c) => acc + c.blocks.length, 0)} Blocks
+              <p className="text-[11px] text-slate-600">
+                {chapters.length} Topics · {chapters.reduce((acc, c) => acc + c.blocks.length, 0)} Blocks
               </p>
             </div>
           </div>
@@ -997,22 +1549,22 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 px-3 py-2 border-b border-slate-800/80 bg-slate-950/40 text-[11px]">
+        <div className="flex items-center gap-1 px-3 py-2 border-b border-slate-200 bg-slate-50 text-[11px]">
           <button
             onClick={() => setActiveFilter('all')}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${activeFilter === 'all' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${activeFilter === 'all' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'}`}
           >
             All ({chapters.length})
           </button>
           <button
             onClick={() => setActiveFilter('quiz')}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${activeFilter === 'quiz' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${activeFilter === 'quiz' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'}`}
           >
             Quizzes
           </button>
           <button
             onClick={() => setActiveFilter('video')}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${activeFilter === 'video' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'}`}
+            className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${activeFilter === 'video' ? 'bg-rose-600 text-white' : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'}`}
           >
             Videos
           </button>
@@ -1041,14 +1593,14 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                 key={c.id || actualIdx}
                 onClick={() => setSelectedChapterIndex(actualIdx)}
                 className={`group relative rounded-xl border p-3 transition-all cursor-pointer ${isSelected
-                  ? 'border-blue-500 bg-blue-500/10 text-white shadow-md ring-1 ring-blue-500/30'
-                  : 'border-slate-800/80 bg-slate-900/40 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                  ? 'border-blue-500 bg-blue-50 text-slate-900 shadow-md ring-1 ring-blue-500/30'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
                   }`}
               >
                 {/* Header Row */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex h-5 w-6 shrink-0 items-center justify-center rounded-md bg-slate-800 text-[10px] font-extrabold text-blue-400 border border-slate-700">
+                    <span className="flex h-5 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] font-extrabold text-blue-600 border border-slate-300">
                       {c.num || String(actualIdx + 1).padStart(2, '0')}
                     </span>
                     <span className="text-xs font-bold truncate block">
@@ -1062,7 +1614,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                       onClick={(e) => { e.stopPropagation(); handleMoveChapter(actualIdx, 'up'); }}
                       disabled={actualIdx === 0}
                       title="Move Up"
-                      className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-20"
+                      className="p-1 rounded text-slate-600 hover:text-slate-900 disabled:opacity-20"
                     >
                       <ArrowUp className="h-3 w-3" />
                     </button>
@@ -1070,21 +1622,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                       onClick={(e) => { e.stopPropagation(); handleMoveChapter(actualIdx, 'down'); }}
                       disabled={actualIdx === chapters.length - 1}
                       title="Move Down"
-                      className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-20"
+                      className="p-1 rounded text-slate-600 hover:text-slate-900 disabled:opacity-20"
                     >
                       <ArrowDown className="h-3 w-3" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDuplicateChapter(actualIdx); }}
                       title="Duplicate Chapter"
-                      className="p-1 rounded text-slate-400 hover:text-white"
+                      className="p-1 rounded text-slate-600 hover:text-slate-900"
                     >
                       <Copy className="h-3 w-3" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDeleteChapter(actualIdx); }}
                       title="Delete Chapter"
-                      className="p-1 rounded text-red-400 hover:text-red-300"
+                      className="p-1 rounded text-red-600 hover:text-red-700"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1092,70 +1644,70 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                 </div>
 
                 {/* Subtitle preview */}
-                <p className="mt-1 text-[11px] text-slate-400 line-clamp-1">
+                <p className="mt-1 text-[11px] text-slate-600 line-clamp-1">
                   {c.title}
                 </p>
 
                 {/* Badges for Interactive Content */}
                 <div className="mt-2 flex flex-wrap items-center gap-1">
                   {mcqCount > 0 && (
-                    <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[9px] font-bold text-purple-300 border border-purple-500/30">
+                    <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[9px] font-bold text-purple-800 border border-purple-200">
                       {mcqCount} MCQ
                     </span>
                   )}
                   {sorterCount > 0 && (
-                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300 border border-emerald-500/30">
+                    <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 border border-emerald-200">
                       {sorterCount} Sorter
                     </span>
                   )}
                   {blanksCount > 0 && (
-                    <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-bold text-cyan-300 border border-cyan-500/30">
+                    <span className="rounded bg-cyan-100 px-1.5 py-0.5 text-[9px] font-bold text-cyan-800 border border-cyan-200">
                       Word Bank
                     </span>
                   )}
                   {matchCount > 0 && (
-                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300 border border-amber-500/30">
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 border border-amber-200">
                       Match
                     </span>
                   )}
                   {videoCount > 0 && (
-                    <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-300 border border-rose-500/30">
+                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-800 border border-rose-200">
                       {videoCount} Video
                     </span>
                   )}
                   {thinkCount > 0 && (
-                    <span className="rounded bg-yellow-500/20 px-1.5 py-0.5 text-[9px] font-bold text-yellow-300 border border-yellow-500/30">
+                    <span className="rounded bg-yellow-100 px-1.5 py-0.5 text-[9px] font-bold text-yellow-800 border border-yellow-200">
                       Reflect
                     </span>
                   )}
                   {flashcardCount > 0 && (
-                    <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold text-indigo-300 border border-indigo-500/30">
+                    <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold text-indigo-800 border border-indigo-200">
                       Flip Cards
                     </span>
                   )}
                   {boxesCount > 0 && (
-                    <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-bold text-sky-300 border border-sky-500/30">
+                    <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-800 border border-sky-200">
                       Boxes
                     </span>
                   )}
                   {dropdownCount > 0 && (
-                    <span className="rounded bg-teal-500/20 px-1.5 py-0.5 text-[9px] font-bold text-teal-300 border border-teal-500/30">
+                    <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[9px] font-bold text-teal-800 border border-teal-200">
                       Drop Downs
                     </span>
                   )}
                   {imageCount > 0 && (
-                    <span className="rounded bg-pink-500/20 px-1.5 py-0.5 text-[9px] font-bold text-pink-300 border border-pink-500/30 flex items-center gap-0.5">
+                    <span className="rounded bg-pink-100 px-1.5 py-0.5 text-[9px] font-bold text-pink-800 border border-pink-200 flex items-center gap-0.5">
                       <ImageIcon className="h-2.5 w-2.5" />
                       Images
                     </span>
                   )}
                   {audioCount > 0 && (
-                    <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[9px] font-bold text-blue-300 border border-blue-500/30 flex items-center gap-0.5">
+                    <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700 border border-blue-200 flex items-center gap-0.5">
                       <Volume2 className="h-2.5 w-2.5" />
                       {audioCount} Audio
                     </span>
                   )}
-                  <span className="rounded bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-medium text-slate-400">
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium text-slate-600">
                     {c.blocks.length} Blocks
                   </span>
                 </div>
@@ -1168,29 +1720,75 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
       {/* ===================================================================== */}
       {/* RIGHT MAIN WORKSPACE: Slide & Interactive Editor */}
       {/* ===================================================================== */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-950">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50">
         <div className="max-w-4xl mx-auto space-y-6">
 
           {/* Top Sticky Action Bar */}
-          <div className="sticky top-0 z-30 flex items-center justify-between p-3.5 rounded-2xl border border-slate-800 bg-slate-900/90 backdrop-blur-md shadow-lg">
+          <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2.5 p-3.5 rounded-2xl border border-slate-300 bg-white/95 backdrop-blur-md shadow-lg">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-600/30 border border-blue-500/40 text-blue-400 text-xs font-black">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-100 border border-blue-200 text-blue-600 text-xs font-black">
                 {activeChapter.num || String(safeIndex + 1).padStart(2, '0')}
               </span>
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-bold text-blue-400 tracking-wider block">
-                  Editing Chapter {safeIndex + 1} of {chapters.length}
-                </span>
-                <span className="text-xs font-bold text-white truncate block">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] uppercase font-bold text-blue-600 tracking-wider">
+                    Editing Topic {safeIndex + 1} of {chapters.length}
+                  </span>
+                  {pendingChangesCount > 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      {pendingChangesCount} {pendingChangesCount === 1 ? 'change' : 'changes'} since sync
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      ✓ Synced
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs font-bold text-slate-900 truncate block">
                   {activeChapter.shortTitle || activeChapter.title}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {pendingChangesCount > 0 && (
+                <>
+                  {onUndo && (
+                    <button
+                      type="button"
+                      onClick={onUndo}
+                      disabled={!canUndo || isSyncing}
+                      className="flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 transition-colors"
+                      title={`Undo last change (${pendingChangesCount} unsynced)`}
+                    >
+                      <Undo2 className="h-3.5 w-3.5" />
+                      <span>Undo</span>
+                    </button>
+                  )}
+
+                  {onDiscardChanges && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (pendingChangesCount === 1 || confirm(`Discard all ${pendingChangesCount} unsynced changes and revert to the last synced state?`)) {
+                          onDiscardChanges();
+                        }
+                      }}
+                      disabled={isSyncing}
+                      className="flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 hover:border-red-300 disabled:opacity-40 transition-colors"
+                      title="Discard all changes since the last sync"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>Discard All ({pendingChangesCount})</span>
+                    </button>
+                  )}
+                </>
+              )}
+
               <button
                 onClick={() => onPreviewSlide(safeIndex)}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition-colors"
+                className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 hover:text-slate-900 transition-colors"
                 title="Jump to the interactive player preview for this chapter"
               >
                 <span>Jump to Preview</span>
@@ -1209,8 +1807,8 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   </>
                 ) : saveSuccess ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-300" />
-                    <span className="text-emerald-200">Synced ✓</span>
+                    <Check className="h-3.5 w-3.5 text-emerald-200" />
+                    <span className="text-white">Synced ✓</span>
                   </>
                 ) : (
                   <>
@@ -1223,31 +1821,31 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
           </div>
 
           {/* Chapter Metadata Card */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">
+          <div className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
                 Module Settings &amp; Hierarchy
               </span>
-              <span className="text-[11px] text-slate-400 font-mono">
+              <span className="text-[11px] text-slate-600 font-mono">
                 ID: {activeChapter.id}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-400 block mb-1">
-                  Chapter Code / Num
+                <label className="text-xs font-semibold text-slate-600 block mb-1">
+                  Topic Code / Num
                 </label>
                 <input
                   type="text"
                   value={activeChapter.num || ''}
                   onChange={(e) => updateActiveChapter(c => ({ ...c, num: e.target.value }))}
                   placeholder="e.g. M1, 00, M2"
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2 text-xs font-bold text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-900 focus:border-blue-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-400 block mb-1">
+                <label className="text-xs font-semibold text-slate-600 block mb-1">
                   Navigation Short Title (Shows in Top Bar &amp; Drawer)
                 </label>
                 <input
@@ -1255,26 +1853,26 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   value={activeChapter.shortTitle || ''}
                   onChange={(e) => updateActiveChapter(c => ({ ...c, shortTitle: e.target.value }))}
                   placeholder="e.g. Importance of CASA"
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2 text-xs font-bold text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-900 focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-400 block mb-1">
-                Full Slide / Chapter Headline
+              <label className="text-xs font-semibold text-slate-600 block mb-1">
+                Full Slide / Topic Headline
               </label>
               <input
                 type="text"
                 value={activeChapter.title || ''}
                 onChange={(e) => updateActiveChapter(c => ({ ...c, title: e.target.value }))}
                 placeholder="e.g. Module 1: Importance of CASA: Why deposits matter"
-                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-400 block mb-1">
+              <label className="text-xs font-semibold text-slate-600 block mb-1">
                 Subtitle / Learning Essence
               </label>
               <textarea
@@ -1282,22 +1880,22 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                 value={activeChapter.subtitle || ''}
                 onChange={(e) => updateActiveChapter(c => ({ ...c, subtitle: e.target.value }))}
                 placeholder="Key concept essence or bullet points separated by bullets (•)..."
-                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2 text-xs text-slate-300 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
 
           {/* Quick-Add Tray: Interactive Learning Modules & Visual Layouts */}
-          <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-slate-900/80 to-emerald-950/30 p-5 shadow-sm space-y-4">
+          <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/70 via-white to-emerald-50/60 p-5 shadow-sm space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-indigo-400" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     Course Architecture Modules (Flip Cards · Boxes · Drop Downs · Images)
                   </h4>
                 </div>
-                <span className="text-[10px] text-indigo-300 font-semibold bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/30">
+                <span className="text-[10px] text-indigo-800 font-semibold bg-indigo-100 px-2 py-0.5 rounded-full border border-indigo-200">
                   1-Click Add
                 </span>
               </div>
@@ -1306,117 +1904,117 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <button
                   onClick={addBlockFlashcards}
-                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-indigo-500/40 bg-indigo-950/40 hover:bg-indigo-900/50 hover:border-indigo-400 text-indigo-300 transition-all text-center group shadow-sm"
+                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 hover:border-indigo-400 text-indigo-800 transition-all text-center group shadow-sm"
                   title="Add interactive flip cards with question front and takeaway back"
                 >
-                  <RotateCw className="h-5 w-5 mb-1 text-indigo-400 group-hover:rotate-180 transition-transform duration-500" />
+                  <RotateCw className="h-5 w-5 mb-1 text-indigo-600 group-hover:rotate-180 transition-transform duration-500" />
                   <span className="text-xs font-bold">+ Flip the Cards</span>
-                  <span className="text-[10px] text-indigo-400/80">3D Interactive Flip</span>
+                  <span className="text-[10px] text-indigo-700">3D Interactive Flip</span>
                 </button>
 
                 <button
                   onClick={addBlockBoxes}
-                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-sky-500/40 bg-sky-950/40 hover:bg-sky-900/50 hover:border-sky-400 text-sky-300 transition-all text-center group shadow-sm"
+                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 hover:border-sky-400 text-sky-800 transition-all text-center group shadow-sm"
                   title="Add feature & criteria boxes grid"
                 >
-                  <LayoutGrid className="h-5 w-5 mb-1 text-sky-400 group-hover:scale-110 transition-transform" />
+                  <LayoutGrid className="h-5 w-5 mb-1 text-sky-600 group-hover:scale-110 transition-transform" />
                   <span className="text-xs font-bold">+ Boxes</span>
-                  <span className="text-[10px] text-sky-400/80">Feature Boxes Grid</span>
+                  <span className="text-[10px] text-sky-700">Feature Boxes Grid</span>
                 </button>
 
                 <button
                   onClick={addBlockCollapsibleBoxes}
-                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-teal-500/40 bg-teal-950/40 hover:bg-teal-900/50 hover:border-teal-400 text-teal-300 transition-all text-center group shadow-sm"
+                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 hover:border-teal-400 text-teal-800 transition-all text-center group shadow-sm"
                   title="Add collapsible drop down sections"
                 >
-                  <ChevronDown className="h-5 w-5 mb-1 text-teal-400 group-hover:translate-y-0.5 transition-transform" />
+                  <ChevronDown className="h-5 w-5 mb-1 text-teal-600 group-hover:translate-y-0.5 transition-transform" />
                   <span className="text-xs font-bold">+ Drop Downs</span>
-                  <span className="text-[10px] text-teal-400/80">Expandable Accordion</span>
+                  <span className="text-[10px] text-teal-700">Expandable Accordion</span>
                 </button>
 
                 <button
                   onClick={addBlockImage}
-                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-500/40 bg-pink-950/40 hover:bg-pink-900/50 hover:border-pink-400 text-pink-300 transition-all text-center group shadow-sm"
+                  className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-200 bg-pink-50 hover:bg-pink-100 hover:border-pink-400 text-pink-800 transition-all text-center group shadow-sm"
                   title="Add an image section or visual diagram"
                 >
-                  <ImageIcon className="h-5 w-5 mb-1 text-pink-400 group-hover:scale-110 transition-transform" />
+                  <ImageIcon className="h-5 w-5 mb-1 text-pink-600 group-hover:scale-110 transition-transform" />
                   <span className="text-xs font-bold">+ Add Images</span>
-                  <span className="text-[10px] text-pink-400/80">Upload &amp; Place Visual</span>
+                  <span className="text-[10px] text-pink-700">Upload &amp; Place Visual</span>
                 </button>
               </div>
             </div>
 
             {/* Scored Drills & Checks */}
-            <div className="pt-3 border-t border-slate-800/80">
+            <div className="pt-3 border-t border-slate-200">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   Interactive Knowledge Checks:
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   onClick={addBlockMCQ}
-                  className="flex items-center gap-2 p-2 rounded-lg border border-purple-500/30 bg-purple-950/20 hover:bg-purple-900/30 text-purple-300 transition-colors text-xs font-bold"
+                  className="flex items-center gap-2 p-2 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 transition-colors text-xs font-bold"
                 >
-                  <HelpCircle className="h-4 w-4 text-purple-400 shrink-0" />
+                  <HelpCircle className="h-4 w-4 text-purple-600 shrink-0" />
                   <span>+ MCQ Quiz</span>
                 </button>
 
                 <button
                   onClick={addBlockSorter}
-                  className="flex items-center gap-2 p-2 rounded-lg border border-emerald-500/30 bg-emerald-950/20 hover:bg-emerald-900/30 text-emerald-300 transition-colors text-xs font-bold"
+                  className="flex items-center gap-2 p-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors text-xs font-bold"
                 >
-                  <Sliders className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <Sliders className="h-4 w-4 text-emerald-600 shrink-0" />
                   <span>+ Drag &amp; Drop</span>
                 </button>
 
                 <button
                   onClick={addBlockBlanks}
-                  className="flex items-center gap-2 p-2 rounded-lg border border-cyan-500/30 bg-cyan-950/20 hover:bg-cyan-900/30 text-cyan-300 transition-colors text-xs font-bold"
+                  className="flex items-center gap-2 p-2 rounded-lg border border-cyan-200 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 transition-colors text-xs font-bold"
                 >
-                  <CheckCircle2 className="h-4 w-4 text-cyan-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-cyan-600 shrink-0" />
                   <span>+ Word Bank</span>
                 </button>
 
                 <button
                   onClick={addBlockMatch}
-                  className="flex items-center gap-2 p-2 rounded-lg border border-amber-500/30 bg-amber-950/20 hover:bg-amber-900/30 text-amber-300 transition-colors text-xs font-bold"
+                  className="flex items-center gap-2 p-2 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 transition-colors text-xs font-bold"
                 >
-                  <Layers className="h-4 w-4 text-amber-400 shrink-0" />
+                  <Layers className="h-4 w-4 text-amber-600 shrink-0" />
                   <span>+ Match Pairs</span>
                 </button>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-slate-400">Add Extras:</span>
+            <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold text-slate-600">Add Extras:</span>
               <button
                 onClick={addBlockVideo}
-                className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 transition-colors flex items-center gap-1"
+                className="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-800 hover:bg-rose-100 transition-colors flex items-center gap-1"
               >
                 <Video className="h-3 w-3" />
                 <span>+ Roleplay Video Slot</span>
               </button>
               <button
                 onClick={addBlockThink}
-                className="rounded-lg bg-yellow-500/10 border border-yellow-500/30 px-2.5 py-1 text-[11px] font-semibold text-yellow-300 hover:bg-yellow-500/20 transition-colors flex items-center gap-1"
+                className="rounded-lg bg-yellow-50 border border-yellow-200 px-2.5 py-1 text-[11px] font-semibold text-yellow-800 hover:bg-yellow-100 transition-colors flex items-center gap-1"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>+ Reflect &amp; Think</span>
               </button>
               <button
                 onClick={addBlockCard}
-                className="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-700 transition-colors flex items-center gap-1"
+                className="rounded-lg bg-slate-100 border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1"
               >
                 <FileText className="h-3 w-3" />
                 <span>+ Content Section</span>
               </button>
               <button
                 onClick={addBlockUrlRedirect}
-                className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors flex items-center gap-1"
+                className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors flex items-center gap-1"
                 title="Add a full-card URL redirect link"
               >
-                <ExternalLink className="h-3 w-3 text-emerald-400" />
+                <ExternalLink className="h-3 w-3 text-emerald-600" />
                 <span>+ URL Link</span>
               </button>
             </div>
@@ -1425,12 +2023,12 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
           {/* Chapter Content Blocks List */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Slide Sections &amp; Interactive Blocks ({activeChapter.blocks.length})
               </h4>
               <button
                 onClick={addBlockCard}
-                className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Section</span>
@@ -1438,7 +2036,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
             </div>
 
             {activeChapter.blocks.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-800 p-8 text-center text-slate-500">
+              <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-slate-500">
                 <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm font-semibold">No blocks yet in this chapter.</p>
                 <p className="text-xs mt-1">Use the buttons above to insert content cards, quizzes, drag &amp; drop, or video slots.</p>
@@ -1448,61 +2046,61 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                 <div
                   key={block.id || bIdx}
                   className={`rounded-2xl border p-5 shadow-sm transition-all ${block.type === 'quiz_mcq'
-                    ? 'border-purple-500/40 bg-slate-900/80 border-l-4 border-l-purple-500'
+                    ? 'border-purple-200 bg-white border-l-4 border-l-purple-500'
                     : block.type === 'kyc_sorter'
-                      ? 'border-emerald-500/40 bg-slate-900/80 border-l-4 border-l-emerald-500'
+                      ? 'border-emerald-200 bg-white border-l-4 border-l-emerald-500'
                       : block.type === 'quiz_blanks'
-                        ? 'border-cyan-500/40 bg-slate-900/80 border-l-4 border-l-cyan-500'
+                        ? 'border-cyan-200 bg-white border-l-4 border-l-cyan-500'
                         : block.type === 'quiz_match'
-                          ? 'border-amber-500/40 bg-slate-900/80 border-l-4 border-l-amber-500'
+                          ? 'border-amber-200 bg-white border-l-4 border-l-amber-500'
                           : block.type === 'video_placeholder'
-                            ? 'border-rose-500/40 bg-slate-900/80 border-l-4 border-l-rose-500'
+                            ? 'border-rose-200 bg-white border-l-4 border-l-rose-500'
                             : block.type === 'think'
-                              ? 'border-yellow-500/40 bg-slate-900/80 border-l-4 border-l-yellow-500'
+                              ? 'border-yellow-200 bg-white border-l-4 border-l-yellow-500'
                               : block.type === 'url_redirect'
-                                ? 'border-emerald-500/40 bg-slate-900/80 border-l-4 border-l-emerald-500'
+                                ? 'border-emerald-200 bg-white border-l-4 border-l-emerald-500'
                                 : block.type === 'flashcards'
-                                  ? 'border-indigo-500/40 bg-slate-900/80 border-l-4 border-l-indigo-500'
+                                  ? 'border-indigo-200 bg-white border-l-4 border-l-indigo-500'
                                   : block.type === 'boxes'
-                                    ? 'border-sky-500/40 bg-slate-900/80 border-l-4 border-l-sky-500'
+                                    ? 'border-sky-200 bg-white border-l-4 border-l-sky-500'
                                     : block.type === 'collapsible_boxes'
-                                      ? 'border-teal-500/40 bg-slate-900/80 border-l-4 border-l-teal-500'
+                                      ? 'border-teal-200 bg-white border-l-4 border-l-teal-500'
                                       : block.type === 'image'
-                                        ? 'border-pink-500/40 bg-slate-900/80 border-l-4 border-l-pink-500'
-                                        : 'border-slate-800 bg-slate-900/60 border-l-4 border-l-blue-500'
+                                        ? 'border-pink-200 bg-white border-l-4 border-l-pink-500'
+                                        : 'border-slate-200 bg-white border-l-4 border-l-blue-500'
                     }`}
                 >
                   {/* Block Header Toolbar */}
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${block.type === 'quiz_mcq' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' :
-                        block.type === 'kyc_sorter' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
-                          block.type === 'quiz_blanks' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' :
-                            block.type === 'quiz_match' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
-                              block.type === 'video_placeholder' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' :
-                                block.type === 'think' ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' :
-                                  block.type === 'url_redirect' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
-                                    block.type === 'flashcards' ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' :
-                                      block.type === 'boxes' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' :
-                                        block.type === 'collapsible_boxes' ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' :
-                                          block.type === 'image' ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30' :
-                                            'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                      <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${block.type === 'quiz_mcq' ? 'bg-purple-100 text-purple-800 border border-purple-200' :
+                        block.type === 'kyc_sorter' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' :
+                          block.type === 'quiz_blanks' ? 'bg-cyan-100 text-cyan-800 border border-cyan-200' :
+                            block.type === 'quiz_match' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                              block.type === 'video_placeholder' ? 'bg-rose-100 text-rose-800 border border-rose-200' :
+                                block.type === 'think' ? 'bg-yellow-100 text-yellow-800 border border-yellow-200' :
+                                  block.type === 'url_redirect' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' :
+                                    block.type === 'flashcards' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' :
+                                      block.type === 'boxes' ? 'bg-sky-100 text-sky-800 border border-sky-200' :
+                                        block.type === 'collapsible_boxes' ? 'bg-teal-100 text-teal-800 border border-teal-200' :
+                                          block.type === 'image' ? 'bg-pink-100 text-pink-800 border border-pink-200' :
+                                            'bg-blue-100 text-blue-700 border border-blue-200'
                         }`}>
                         {block.type === 'url_redirect' ? 'URL REDIRECT' : block.type === 'flashcards' ? 'FLIP CARDS' : block.type === 'collapsible_boxes' ? 'DROP DOWNS' : block.type === 'boxes' ? 'BOXES GRID' : block.type.replace('_', ' ')}
                       </span>
                       {block.tag && (
-                        <span className="text-[10px] text-slate-400 font-semibold bg-slate-800 px-2 py-0.5 rounded-md">
+                        <span className="text-[10px] text-slate-600 font-semibold bg-slate-100 px-2 py-0.5 rounded-md">
                           {block.tag}
                         </span>
                       )}
                       {(block.imageSrc || block.src || block.imageUrl) && (
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-pink-300 bg-pink-500/15 border border-pink-500/30 px-2 py-0.5 rounded-md" title={`Image attached: ${block.imageSrc || block.src || block.imageUrl}`}>
+                        <span className="flex items-center gap-1 text-[10px] font-bold text-pink-800 bg-pink-100 border border-pink-200 px-2 py-0.5 rounded-md" title={`Image attached: ${block.imageSrc || block.src || block.imageUrl}`}>
                           <ImageIcon className="h-3 w-3" />
                           <span>Image Placed</span>
                         </span>
                       )}
                       {block.audioUrl && (
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md" title={`Audio: ${block.audioUrl}`}>
+                        <span className="flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-md" title={`Audio: ${block.audioUrl}`}>
                           <Volume2 className="h-3 w-3" />
                           <span>Audio Attached</span>
                         </span>
@@ -1514,7 +2112,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         onClick={() => moveBlock(bIdx, 'up')}
                         disabled={bIdx === 0}
                         title="Move Up"
-                        className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-20"
+                        className="p-1 rounded text-slate-600 hover:text-slate-900 disabled:opacity-20"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -1522,21 +2120,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         onClick={() => moveBlock(bIdx, 'down')}
                         disabled={bIdx === activeChapter.blocks.length - 1}
                         title="Move Down"
-                        className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-20"
+                        className="p-1 rounded text-slate-600 hover:text-slate-900 disabled:opacity-20"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => duplicateBlock(bIdx)}
                         title="Duplicate Section"
-                        className="p-1 rounded text-slate-400 hover:text-white"
+                        className="p-1 rounded text-slate-600 hover:text-slate-900"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => removeBlock(bIdx)}
                         title="Delete Block"
-                        className="p-1 rounded text-red-400 hover:text-red-300"
+                        className="p-1 rounded text-red-600 hover:text-red-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1549,21 +2147,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {block.type === 'quiz_mcq' && (
                     <div className="space-y-4">
                       <div>
-                        <label className="text-xs font-semibold text-purple-300 block mb-1">
+                        <label className="text-xs font-semibold text-purple-800 block mb-1">
                           Quiz Title
                         </label>
                         <input
                           type="text"
                           value={block.title || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-purple-500 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-purple-500 focus:outline-none"
                         />
                       </div>
 
                       {(block.questions || []).map((qItem, qIdx) => (
-                        <div key={qIdx} className="rounded-xl border border-slate-800/80 bg-slate-950 p-4 space-y-3">
+                        <div key={qIdx} className="rounded-xl border border-slate-300 bg-white p-4 space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-purple-400">
+                            <span className="text-[11px] font-bold text-purple-600">
                               Question {qIdx + 1}
                             </span>
                             {block.questions && block.questions.length > 1 && (
@@ -1572,7 +2170,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   const updatedQuestions = block.questions?.filter((_, idx) => idx !== qIdx);
                                   updateBlock(bIdx, b => ({ ...b, questions: updatedQuestions }));
                                 }}
-                                className="text-[10px] text-red-400 hover:underline"
+                                className="text-[10px] text-red-600 hover:underline"
                               >
                                 Remove Question
                               </button>
@@ -1591,11 +2189,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               });
                             }}
                             placeholder="Enter question prompt..."
-                            className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-white focus:border-purple-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-purple-500 focus:outline-none"
                           />
 
                           <div className="space-y-2">
-                            <label className="text-[11px] font-semibold text-slate-400 block">
+                            <label className="text-[11px] font-semibold text-slate-600 block">
                               Options (Click radio button to mark correct answer):
                             </label>
                             {qItem.options.map((opt, oIdx) => (
@@ -1627,7 +2225,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                       return { ...b, questions: qCopy };
                                     });
                                   }}
-                                  className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-purple-500 focus:outline-none"
+                                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-purple-500 focus:outline-none"
                                 />
                                 {qItem.options.length > 2 && (
                                   <button
@@ -1640,7 +2238,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                         return { ...b, questions: qCopy };
                                       });
                                     }}
-                                    className="p-1 text-slate-500 hover:text-red-400"
+                                    className="p-1 text-slate-500 hover:text-red-600"
                                   >
                                     ✕
                                   </button>
@@ -1657,14 +2255,14 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   return { ...b, questions: qCopy };
                                 });
                               }}
-                              className="text-[11px] font-semibold text-purple-400 hover:underline pt-1"
+                              className="text-[11px] font-semibold text-purple-600 hover:underline pt-1"
                             >
                               + Add Option
                             </button>
                           </div>
 
                           <div>
-                            <label className="text-[11px] font-semibold text-slate-400 block mb-1">
+                            <label className="text-[11px] font-semibold text-slate-600 block mb-1">
                               Explanation / Mentor Feedback
                             </label>
                             <textarea
@@ -1678,7 +2276,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   return { ...b, questions: qCopy };
                                 });
                               }}
-                              className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 focus:border-purple-500 focus:outline-none"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-purple-500 focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1697,7 +2295,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             questions: [...(b.questions || []), newQ]
                           }));
                         }}
-                        className="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1"
+                        className="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center gap-1"
                       >
                         <Plus className="h-3 w-3" />
                         <span>Add Another Question</span>
@@ -1712,35 +2310,35 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {block.type === 'kyc_sorter' && (
                     <div className="space-y-4">
                       <div>
-                        <label className="text-xs font-semibold text-emerald-300 block mb-1">
+                        <label className="text-xs font-semibold text-emerald-700 block mb-1">
                           Activity Title
                         </label>
                         <input
                           type="text"
                           value={block.title || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Learner Instruction
                         </label>
                         <input
                           type="text"
                           value={block.instruction || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, instruction: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 focus:border-emerald-500 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
 
                       <div className="space-y-2.5">
-                        <label className="text-xs font-semibold text-slate-400 block">
+                        <label className="text-xs font-semibold text-slate-600 block">
                           Draggable Items / Documents to Classify:
                         </label>
                         {(block.docs || []).map((doc, dIdx) => (
-                          <div key={dIdx} className="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-2">
+                          <div key={dIdx} className="rounded-xl border border-slate-300 bg-white p-3 space-y-2">
                             <div className="flex items-center gap-2">
                               <input
                                 type="text"
@@ -1754,7 +2352,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   });
                                 }}
                                 placeholder="Document / concept name..."
-                                className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none"
+                                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-emerald-500 focus:outline-none"
                               />
 
                               {/* Toggle: Valid / Meets Criteria vs Invalid */}
@@ -1768,8 +2366,8 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   });
                                 }}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors shrink-0 ${doc.valid
-                                  ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
-                                  : 'bg-red-600/20 border-red-500 text-red-300'
+                                  ? 'bg-emerald-600/20 border-emerald-500 text-emerald-700'
+                                  : 'bg-red-50 border-red-500 text-red-700'
                                   }`}
                               >
                                 {doc.valid ? '✓ Valid / In Bucket' : '✕ Not Valid / Excluded'}
@@ -1782,7 +2380,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     docs: (b.docs || []).filter((_, idx) => idx !== dIdx)
                                   }));
                                 }}
-                                className="p-1 text-slate-500 hover:text-red-400"
+                                className="p-1 text-slate-500 hover:text-red-600"
                               >
                                 ✕
                               </button>
@@ -1800,7 +2398,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 });
                               }}
                               placeholder="Feedback note shown when learner classifies this item..."
-                              className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 text-[11px] text-slate-400 focus:border-emerald-500 focus:outline-none"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1 text-[11px] text-slate-600 focus:border-emerald-500 focus:outline-none"
                             />
                           </div>
                         ))}
@@ -1817,7 +2415,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               docs: [...(b.docs || []), newDoc]
                             }));
                           }}
-                          className="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+                          className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Item to Classify</span>
@@ -1833,19 +2431,19 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {block.type === 'quiz_blanks' && (
                     <div className="space-y-4">
                       <div>
-                        <label className="text-xs font-semibold text-cyan-300 block mb-1">
+                        <label className="text-xs font-semibold text-cyan-800 block mb-1">
                           Activity Title
                         </label>
                         <input
                           type="text"
                           value={block.title || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Word Bank Chips (Comma separated):
                         </label>
                         <input
@@ -1855,16 +2453,16 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             const words = e.target.value.split(',').map(w => w.trim()).filter(Boolean);
                             updateBlock(bIdx, b => ({ ...b, wordBank: words }));
                           }}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none font-mono"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none font-mono"
                         />
                       </div>
 
                       <div className="space-y-2.5">
-                        <label className="text-xs font-semibold text-slate-400 block">
+                        <label className="text-xs font-semibold text-slate-600 block">
                           Blank Sentences (Enter prompt and correct answer from word bank):
                         </label>
                         {(block.blankItems || []).map((item, itIdx) => (
-                          <div key={itIdx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-xl border border-slate-800 bg-slate-950">
+                          <div key={itIdx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-xl border border-slate-300 bg-white">
                             <input
                               type="text"
                               value={item.prompt}
@@ -1877,7 +2475,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 });
                               }}
                               placeholder="Sentence with blank (e.g. A _____ is needed...)"
-                              className="sm:col-span-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                              className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-cyan-500 focus:outline-none"
                             />
                             <div className="flex items-center gap-1.5">
                               <input
@@ -1892,7 +2490,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   });
                                 }}
                                 placeholder="Correct Word"
-                                className="flex-1 rounded-lg border border-cyan-800/80 bg-slate-900 px-3 py-1.5 text-xs text-cyan-300 font-bold focus:border-cyan-500 focus:outline-none"
+                                className="flex-1 rounded-lg border border-cyan-200 bg-white px-3 py-1.5 text-xs text-cyan-800 font-bold focus:border-cyan-500 focus:outline-none"
                               />
                               <button
                                 onClick={() => {
@@ -1901,7 +2499,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     blankItems: (b.blankItems || []).filter((_, idx) => idx !== itIdx)
                                   }));
                                 }}
-                                className="p-1 text-slate-500 hover:text-red-400"
+                                className="p-1 text-slate-500 hover:text-red-600"
                               >
                                 ✕
                               </button>
@@ -1920,7 +2518,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               blankItems: [...(b.blankItems || []), newBlank]
                             }));
                           }}
-                          className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
+                          className="text-xs font-bold text-cyan-600 hover:text-cyan-800 flex items-center gap-1"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Blank Prompt</span>
@@ -1936,23 +2534,23 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {block.type === 'quiz_match' && (
                     <div className="space-y-4">
                       <div>
-                        <label className="text-xs font-semibold text-amber-300 block mb-1">
+                        <label className="text-xs font-semibold text-amber-800 block mb-1">
                           Activity Title
                         </label>
                         <input
                           type="text"
                           value={block.title || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-amber-500 focus:outline-none"
                         />
                       </div>
 
                       <div className="space-y-2.5">
-                        <label className="text-xs font-semibold text-slate-400 block">
+                        <label className="text-xs font-semibold text-slate-600 block">
                           Matching Pairs (Left Item &rarr; Target Right Answer):
                         </label>
                         {(block.pairs || []).map((pair, pIdx) => (
-                          <div key={pIdx} className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl border border-slate-800 bg-slate-950">
+                          <div key={pIdx} className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl border border-slate-300 bg-white">
                             <input
                               type="text"
                               value={pair.left}
@@ -1965,7 +2563,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 });
                               }}
                               placeholder="Left statement / customer need..."
-                              className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+                              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-amber-500 focus:outline-none"
                             />
                             <div className="flex items-center gap-1.5">
                               <input
@@ -1980,7 +2578,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   });
                                 }}
                                 placeholder="Target matching product / solution..."
-                                className="flex-1 rounded-lg border border-amber-800/80 bg-slate-900 px-3 py-1.5 text-xs text-amber-300 font-bold focus:border-amber-500 focus:outline-none"
+                                className="flex-1 rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-xs text-amber-800 font-bold focus:border-amber-500 focus:outline-none"
                               />
                               <button
                                 onClick={() => {
@@ -1989,7 +2587,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     pairs: (b.pairs || []).filter((_, idx) => idx !== pIdx)
                                   }));
                                 }}
-                                className="p-1 text-slate-500 hover:text-red-400"
+                                className="p-1 text-slate-500 hover:text-red-600"
                               >
                                 ✕
                               </button>
@@ -2008,7 +2606,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               pairs: [...(b.pairs || []), newPair]
                             }));
                           }}
-                          className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                          className="text-xs font-bold text-amber-600 hover:text-amber-800 flex items-center gap-1"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Matching Pair</span>
@@ -2025,18 +2623,18 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="sm:col-span-2">
-                          <label className="text-xs font-semibold text-rose-300 block mb-1">
+                          <label className="text-xs font-semibold text-rose-800 block mb-1">
                             Video Title
                           </label>
                           <input
                             type="text"
                             value={block.title || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
-                            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white focus:border-rose-500 focus:outline-none"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-rose-500 focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Badge / Duration
                           </label>
                           <div className="flex items-center gap-1">
@@ -2044,13 +2642,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               type="text"
                               value={block.badge || 'ROLEPLAY VIDEO'}
                               onChange={(e) => updateBlock(bIdx, b => ({ ...b, badge: e.target.value }))}
-                              className="w-1/2 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                              className="w-1/2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
                             />
                             <input
                               type="text"
                               value={block.duration || '3m 15s'}
                               onChange={(e) => updateBlock(bIdx, b => ({ ...b, duration: e.target.value }))}
-                              className="w-1/2 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-300"
+                              className="w-1/2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700"
                             />
                           </div>
                         </div>
@@ -2058,7 +2656,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                       {/* Embedded Video Live Player Preview */}
                       {block.embedUrl ? (
-                        <div className="rounded-xl overflow-hidden bg-black/90 border border-slate-800 shadow-md">
+                        <div className="rounded-xl overflow-hidden bg-black/90 border border-slate-200 shadow-md">
                           {/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(block.embedUrl) || block.embedUrl.startsWith('media/') ? (
                             <video
                               src={block.embedUrl.startsWith('http') || block.embedUrl.startsWith('/') ? block.embedUrl : `/${block.embedUrl}`}
@@ -2075,38 +2673,38 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               allowFullScreen
                             />
                           )}
-                          <div className="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-300">
-                            <span className="flex items-center gap-1 font-mono text-emerald-400 truncate max-w-[280px]">
+                          <div className="flex items-center justify-between px-3 py-1.5 bg-white border-t border-slate-200 text-[11px] text-slate-700">
+                            <span className="flex items-center gap-1 font-mono text-emerald-600 truncate max-w-[280px]">
                               <CheckCircle2 className="h-3 w-3 shrink-0" />
                               <span className="truncate">{block.embedUrl}</span>
                             </span>
                             <button
                               type="button"
                               onClick={() => updateBlock(bIdx, b => ({ ...b, embedUrl: '' }))}
-                              className="text-slate-400 hover:text-rose-400 transition-colors font-medium text-[11px] shrink-0 ml-2"
+                              className="text-slate-600 hover:text-rose-600 transition-colors font-medium text-[11px] shrink-0 ml-2"
                             >
                               Remove
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-dashed border-rose-500/30 bg-rose-950/10 p-4 text-center">
-                          <Video className="h-6 w-6 text-rose-400 mx-auto mb-1.5 opacity-80" />
-                          <p className="text-xs font-semibold text-rose-200">No Video Attached Yet</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">Upload an MP4 walkthrough below or select an extracted video</p>
+                        <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50 p-4 text-center">
+                          <Video className="h-6 w-6 text-rose-600 mx-auto mb-1.5 opacity-80" />
+                          <p className="text-xs font-semibold text-rose-800">No Video Attached Yet</p>
+                          <p className="text-[10px] text-slate-600 mt-0.5">Upload an MP4 walkthrough below or select an extracted video</p>
                         </div>
                       )}
 
                       {/* Video Upload and Selector Toolbar */}
-                      <div className="space-y-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+                      <div className="space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="text-xs font-semibold text-rose-300">
+                          <label className="text-xs font-semibold text-rose-800">
                             Attach or Upload Video (.mp4, .webm, .mov)
                           </label>
                           <div className="flex items-center gap-1 flex-wrap">
                             {availableVideos.length > 0 && (
                               <>
-                                <span className="text-[10px] text-slate-400">Available Videos:</span>
+                                <span className="text-[10px] text-slate-600">Available Videos:</span>
                                 {availableVideos.map((vidName) => (
                                   <button
                                     key={vidName}
@@ -2115,7 +2713,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     className={`text-[10px] px-2 py-0.5 rounded font-mono transition-colors ${
                                       block.embedUrl === `media/${vidName}` || block.embedUrl === vidName
                                         ? 'bg-rose-600 text-white font-bold'
-                                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                     }`}
                                   >
                                     {vidName}
@@ -2129,7 +2727,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <label className={`cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
                             uploadingVideoBlockIdx === bIdx
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-wait'
+                              ? 'bg-rose-100 text-rose-800 border border-rose-200 cursor-wait'
                               : 'bg-gradient-to-r from-rose-600 to-pink-600 text-white hover:from-rose-500 hover:to-pink-500 shadow-md shadow-rose-500/20'
                           }`}>
                             <Upload className="h-3.5 w-3.5" />
@@ -2153,13 +2751,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.embedUrl || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, embedUrl: e.target.value }))}
                             placeholder="Or enter path (e.g. media/media1.mp4) or YouTube/Vimeo link..."
-                            className="flex-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-mono text-rose-300 focus:border-rose-500 focus:outline-none"
+                            className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-rose-800 focus:border-rose-500 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-400 block">
+                        <label className="text-xs font-semibold text-slate-600 block">
                           &quot;What to Watch For in This Video&quot; Checklist:
                         </label>
                         {(block.watchFor || []).map((wf, wfIdx) => (
@@ -2175,7 +2773,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   return { ...b, watchFor: copy };
                                 });
                               }}
-                              className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-200"
+                              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs text-slate-800"
                             />
                             <button
                               onClick={() => {
@@ -2184,7 +2782,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   watchFor: (b.watchFor || []).filter((_, idx) => idx !== wfIdx)
                                 }));
                               }}
-                              className="p-1 text-slate-500 hover:text-red-400"
+                              className="p-1 text-slate-500 hover:text-red-600"
                             >
                               ✕
                             </button>
@@ -2197,7 +2795,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               watchFor: [...(b.watchFor || []), 'New key technique to observe in the roleplay']
                             }));
                           }}
-                          className="text-[11px] font-semibold text-rose-400 hover:underline pt-1"
+                          className="text-[11px] font-semibold text-rose-600 hover:underline pt-1"
                         >
                           + Add Criterion
                         </button>
@@ -2213,7 +2811,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                     <div className="space-y-3.5">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Card Tag / Badge
                           </label>
                           <input
@@ -2221,11 +2819,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.tag || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
                             placeholder="e.g. Slide 2"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Section Heading
                           </label>
                           <input
@@ -2233,13 +2831,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.heading || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
                             placeholder="Enter section title..."
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Body Text / Description (HTML enabled)
                         </label>
                         <textarea
@@ -2247,13 +2845,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                           value={block.body || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, body: e.target.value }))}
                           placeholder="<p>Detailed explanation...</p>"
-                          className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800"
                         />
                       </div>
 
                       {/* Bullets List */}
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-400 block">
+                        <label className="text-xs font-semibold text-slate-600 block">
                           Bullet Points:
                         </label>
                         {(block.bullets || []).map((bullet, buIdx) => (
@@ -2269,7 +2867,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   return { ...b, bullets: copy };
                                 });
                               }}
-                              className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-200"
+                              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs text-slate-800"
                             />
                             <button
                               onClick={() => {
@@ -2278,7 +2876,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   bullets: (b.bullets || []).filter((_, idx) => idx !== buIdx)
                                 }));
                               }}
-                              className="p-1 text-slate-500 hover:text-red-400"
+                              className="p-1 text-slate-500 hover:text-red-600"
                             >
                               ✕
                             </button>
@@ -2291,11 +2889,89 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               bullets: [...(b.bullets || []), 'New guideline or requirement']
                             }));
                           }}
-                          className="text-[11px] font-semibold text-blue-400 hover:underline pt-1"
+                          className="text-[11px] font-semibold text-blue-600 hover:underline pt-1"
                         >
                           + Add Bullet Point
                         </button>
                       </div>
+
+                      {/* Embedded Feature Boxes Grid (e.g. Slide 3 multi-box layouts) */}
+                      {((block.boxes && block.boxes.length > 0)) && (
+                        <BoxesGridEditor
+                          boxes={block.boxes}
+                          boxGridCols={block.boxGridCols}
+                          onChange={(nextBoxes, nextCols) =>
+                            updateBlock(bIdx, b => ({ ...b, boxes: nextBoxes, boxGridCols: nextCols }))
+                          }
+                        />
+                      )}
+
+                      {/* Embedded Table */}
+                      {block.table && (
+                        <TableDataEditor
+                          headers={block.table.headers || []}
+                          rows={block.table.rows || []}
+                          onChange={(nextTable) => updateBlock(bIdx, b => ({ ...b, table: nextTable }))}
+                          onRemove={() => updateBlock(bIdx, b => ({ ...b, table: undefined }))}
+                        />
+                      )}
+
+                      {/* Embedded Key Metrics / Stat Tiles */}
+                      {block.stats && block.stats.length > 0 && (
+                        <StatsGridEditor
+                          stats={block.stats}
+                          onChange={(nextStats) => updateBlock(bIdx, b => ({ ...b, stats: nextStats }))}
+                        />
+                      )}
+
+                      {/* Optional Sub-Component Inserters for Card */}
+                      {(!(block.boxes && block.boxes.length > 0) || !block.table || !(block.stats && block.stats.length > 0)) && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {!(block.boxes && block.boxes.length > 0) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateBlock(bIdx, b => ({
+                                  ...b,
+                                  boxes: [{ title: 'Feature 01', badge: '01', desc: 'Description...', highlight: true }],
+                                  boxGridCols: 2
+                                }))
+                              }
+                              className="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 px-2.5 py-1 rounded-lg"
+                            >
+                              + Add Boxes Grid
+                            </button>
+                          )}
+                          {!block.table && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateBlock(bIdx, b => ({
+                                  ...b,
+                                  table: { headers: ['Criteria', 'Details'], rows: [['Item 1', 'Value 1']] }
+                                }))
+                              }
+                              className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 px-2.5 py-1 rounded-lg"
+                            >
+                              + Add Table
+                            </button>
+                          )}
+                          {!(block.stats && block.stats.length > 0) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateBlock(bIdx, b => ({
+                                  ...b,
+                                  stats: [{ value: '₹25,000', label: 'Key Metric' }]
+                                }))
+                              }
+                              className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 px-2.5 py-1 rounded-lg"
+                            >
+                              + Add Stat Tiles
+                            </button>
+                          )}
+                        </div>
+                      )}
 
                       {/* Section Image / Visual Uploader */}
                       <SectionImageControl
@@ -2308,11 +2984,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         title="Section Visual / Placed Image"
                       />
 
-                      {/* Callout / Facilitator Tip */}
-                      <div className="p-3 rounded-xl border border-slate-800 bg-slate-950/80 space-y-2">
+                      {/* Callout Box */}
+                      <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-bold text-slate-400">
-                            Facilitator Insight / Callout Box
+                          <label className="text-[11px] font-bold text-slate-600">
+                            Callout Box
                           </label>
                           <select
                             value={block.callout?.type || 'tip'}
@@ -2323,7 +2999,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 callout: { type: cType, text: b.callout?.text || '' }
                               }));
                             }}
-                            className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-[10px] text-slate-300 font-bold"
+                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[10px] text-slate-700 font-bold"
                           >
                             <option value="tip">Tip (Green/Amber)</option>
                             <option value="info">Info (Blue)</option>
@@ -2340,9 +3016,161 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               callout: { type: b.callout?.type || 'tip', text: val }
                             }));
                           }}
-                          placeholder="Facilitator notes, background context, or critical alert..."
-                          className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300"
+                          placeholder="Optional callout note, key takeaway, or critical alert..."
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700"
                         />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------- */}
+                  {/* SECTION HERO BANNER EDITOR */}
+                  {/* ------------------------------------------------------------- */}
+                  {block.type === 'section_hero' && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
+                            Eyebrow / Tag
+                          </label>
+                          <input
+                            type="text"
+                            value={block.tag || ''}
+                            onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
+                            placeholder="e.g. Section 1"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
+                            Hero Headline
+                          </label>
+                          <input
+                            type="text"
+                            value={block.heading || block.title || ''}
+                            onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
+                            placeholder="Section headline..."
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
+                          Hero Subtitle / Description
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={block.body || ''}
+                          onChange={(e) => updateBlock(bIdx, b => ({ ...b, body: e.target.value }))}
+                          placeholder="Section overview..."
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------- */}
+                  {/* STANDALONE TABLE BLOCK EDITOR */}
+                  {/* ------------------------------------------------------------- */}
+                  {block.type === 'table' && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
+                            Tag / Badge
+                          </label>
+                          <input
+                            type="text"
+                            value={block.tag || ''}
+                            onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
+                            Table Heading
+                          </label>
+                          <input
+                            type="text"
+                            value={block.heading || block.title || ''}
+                            onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                          />
+                        </div>
+                      </div>
+                      <TableDataEditor
+                        headers={block.headers || block.table?.headers || ['Column 1']}
+                        rows={block.rows || block.table?.rows || [['']]}
+                        onChange={(nextTable) =>
+                          updateBlock(bIdx, b => ({ ...b, headers: nextTable.headers, rows: nextTable.rows }))
+                        }
+                      />
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------- */}
+                  {/* STANDALONE STATS BLOCK EDITOR */}
+                  {/* ------------------------------------------------------------- */}
+                  {(block.type === 'stats' || block.type === 'stat_grid') && (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
+                          Metrics Section Heading
+                        </label>
+                        <input
+                          type="text"
+                          value={block.heading || block.title || ''}
+                          onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                        />
+                      </div>
+                      <StatsGridEditor
+                        stats={block.stats || []}
+                        onChange={(nextStats) => updateBlock(bIdx, b => ({ ...b, stats: nextStats }))}
+                      />
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------- */}
+                  {/* IMAGE GALLERY BLOCK EDITOR */}
+                  {/* ------------------------------------------------------------- */}
+                  {block.type === 'image_gallery' && (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
+                          Gallery Tag
+                        </label>
+                        <input
+                          type="text"
+                          value={block.tag || ''}
+                          onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {(block.images || []).map((img, imIdx) => (
+                          <div key={imIdx} className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                            <img
+                              src={getSafeDisplaySrc(img.src)}
+                              alt={img.alt || ''}
+                              className="max-h-36 w-full object-contain rounded-lg bg-white border border-slate-200"
+                            />
+                            <input
+                              type="text"
+                              value={img.alt || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateBlock(bIdx, b => {
+                                  const copy = [...(b.images || [])];
+                                  copy[imIdx] = { ...copy[imIdx], alt: val };
+                                  return { ...b, images: copy };
+                                });
+                              }}
+                              placeholder="Image label / alt text..."
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800"
+                            />
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
@@ -2355,7 +3183,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Card Badge / Tag
                           </label>
                           <input
@@ -2363,11 +3191,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.tag || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
                             placeholder="e.g. Web Link or External Resource"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Section Heading
                           </label>
                           <input
@@ -2375,49 +3203,49 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.heading || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
                             placeholder="e.g. Visit External Resource"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4 space-y-3">
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
                         <div>
-                          <label className="block text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                          <label className="block text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                             <ExternalLink className="h-4 w-4" />
                             Target Destination URL (Where user will be redirected)
                           </label>
                           <input
                             type="url"
-                            className="w-full rounded-lg bg-slate-950 border border-emerald-500/50 px-3.5 py-2.5 text-xs font-mono text-emerald-300 focus:border-emerald-400 focus:outline-none shadow-inner"
+                            className="w-full rounded-lg bg-white border border-emerald-300 px-3.5 py-2.5 text-xs font-mono text-emerald-700 focus:border-emerald-400 focus:outline-none shadow-inner"
                             value={block.url || ''}
                             placeholder="https://example.com or https://your-portal.com"
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, url: e.target.value }))}
                           />
-                          <p className="text-[11px] text-slate-400 mt-1">
+                          <p className="text-[11px] text-slate-600 mt-1">
                             When learners click anywhere on this slide, they will be redirected directly to this URL.
                           </p>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-200 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
                             Text Displayed on Slide for the URL
                           </label>
                           <input
                             type="text"
-                            className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+                            className="w-full rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
                             value={block.urlText || ''}
                             placeholder="e.g. Click here to open HDFC NetBanking & Account Opening Portal"
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, urlText: e.target.value }))}
                           />
-                          <p className="text-[11px] text-slate-400 mt-1">
+                          <p className="text-[11px] text-slate-600 mt-1">
                             This text is displayed prominently as the main clickable link on the slide.
                           </p>
                         </div>
                       </div>
 
                       {/* Live In-Editor Preview */}
-                      <div className="rounded-xl border border-emerald-500/20 bg-slate-950/80 p-5 text-center">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-3 flex items-center justify-between">
+                      <div className="rounded-xl border border-emerald-200 bg-slate-50 p-5 text-center">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 mb-3 flex items-center justify-between">
                           <span className="flex items-center gap-1.5">
                             <Eye className="h-3.5 w-3.5" />
                             Live Slide Interactive Preview
@@ -2427,28 +3255,28 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               href={block.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 underline font-semibold"
+                              className="inline-flex items-center gap-1 text-[11px] text-emerald-600 hover:text-emerald-700 underline font-semibold"
                             >
                               <span>Test Link Now</span>
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
                         </div>
-                        <div className="rounded-xl border-2 border-dashed border-emerald-500/30 bg-emerald-950/10 p-6 flex flex-col items-center justify-center">
-                          <div className="h-14 w-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3 shadow-md">
+                        <div className="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50 p-6 flex flex-col items-center justify-center">
+                          <div className="h-14 w-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 shadow-md">
                             <ExternalLink className="h-7 w-7" />
                           </div>
-                          <div className="text-base font-bold text-emerald-300 underline underline-offset-4 mb-2 max-w-md">
+                          <div className="text-base font-bold text-emerald-700 underline underline-offset-4 mb-2 max-w-md">
                             {block.urlText || 'Click here to visit URL'}
                           </div>
-                          <div className="text-xs font-mono text-slate-400 bg-slate-900/90 px-3 py-1 rounded-full border border-slate-800 max-w-sm truncate mb-3">
+                          <div className="text-xs font-mono text-slate-600 bg-white/95 px-3 py-1 rounded-full border border-slate-200 max-w-sm truncate mb-3">
                             {block.url || 'https://example.com'}
                           </div>
                           <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold shadow-sm">
                             <span>Open Link</span>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-3">
+                          <p className="text-[11px] text-slate-600 mt-3">
                             Tap anywhere on this card to be redirected in a new window.
                           </p>
                         </div>
@@ -2462,36 +3290,36 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {block.type === 'think' && (
                     <div className="space-y-3">
                       <div>
-                        <label className="text-xs font-semibold text-yellow-300 block mb-1">
+                        <label className="text-xs font-semibold text-yellow-800 block mb-1">
                           Reflection Headline
                         </label>
                         <input
                           type="text"
                           value={block.title || 'Reflect & Think'}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Reflection Question / Thought Prompt
                         </label>
                         <textarea
                           rows={2}
                           value={block.prompt || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, prompt: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white font-semibold"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 font-semibold"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Revealable Mentor Key Takeaway
                         </label>
                         <textarea
                           rows={2}
                           value={block.hint || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, hint: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700"
                         />
                       </div>
                     </div>
@@ -2504,14 +3332,14 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {block.type === 'accordion' && (
                     <div className="space-y-3">
                       <div>
-                        <label className="text-xs font-semibold text-blue-300 block mb-1">
+                        <label className="text-xs font-semibold text-blue-700 block mb-1">
                           Accordion Group Heading
                         </label>
                         <input
                           type="text"
                           value={block.heading || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white font-bold"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 font-bold"
                         />
                       </div>
 
@@ -2527,11 +3355,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                       />
 
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-400 block">
+                        <label className="text-xs font-semibold text-slate-600 block">
                           Collapsible Items:
                         </label>
                         {(block.items || []).map((item, itIdx) => (
-                          <div key={itIdx} className="p-3 rounded-xl border border-slate-800 bg-slate-950 space-y-2">
+                          <div key={itIdx} className="p-3 rounded-xl border border-slate-300 bg-white space-y-2">
                             <div className="flex items-center gap-2">
                               <input
                                 type="text"
@@ -2545,7 +3373,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   });
                                 }}
                                 placeholder="Accordion title / header"
-                                className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-bold text-white"
+                                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
                               />
                               <button
                                 onClick={() => {
@@ -2554,7 +3382,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     items: (b.items || []).filter((_, idx) => idx !== itIdx)
                                   }));
                                 }}
-                                className="p-1 text-slate-500 hover:text-red-400"
+                                className="p-1 text-slate-500 hover:text-red-600"
                               >
                                 ✕
                               </button>
@@ -2571,7 +3399,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 });
                               }}
                               placeholder="Accordion expanded body content (HTML or bullets)..."
-                              className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-300"
+                              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs text-slate-700"
                             />
                           </div>
                         ))}
@@ -2587,7 +3415,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               items: [...(b.items || []), newItem]
                             }));
                           }}
-                          className="text-xs font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                          className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Accordion Item</span>
@@ -2603,7 +3431,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Card Tag / Badge
                           </label>
                           <input
@@ -2611,11 +3439,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.tag || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
                             placeholder="e.g. Flip Drill"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-xs font-semibold text-indigo-300 block mb-1">
+                          <label className="text-xs font-semibold text-indigo-800 block mb-1">
                             Flip Cards Section Title
                           </label>
                           <input
@@ -2623,13 +3451,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.title || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, title: e.target.value }))}
                             placeholder="e.g. Interactive Flip Cards: Concept Mastery"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-indigo-500 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Learner Instruction
                         </label>
                         <input
@@ -2637,7 +3465,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                           value={block.instruction || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, instruction: e.target.value }))}
                           placeholder="Tap any card below to flip and reveal the key knowledge takeaway:"
-                          className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700"
                         />
                       </div>
 
@@ -2655,7 +3483,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                       {/* Flip Cards List */}
                       <div className="space-y-3 pt-2">
                         <div className="flex items-center justify-between">
-                          <label className="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                          <label className="text-xs font-bold text-indigo-800 uppercase tracking-wider flex items-center gap-1.5">
                             <RotateCw className="h-3.5 w-3.5" />
                             Flip Cards ({(block.cards || []).length})
                           </label>
@@ -2671,7 +3499,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 cards: [...(b.cards || []), newCard]
                               }));
                             }}
-                            className="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 rounded-lg"
+                            className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             <span>Add Flip Card</span>
@@ -2679,9 +3507,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         </div>
 
                         {(block.cards || []).map((card, cIdx) => (
-                          <div key={cIdx} className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-3">
-                            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                              <span className="text-[11px] font-bold text-indigo-400 bg-indigo-950/60 border border-indigo-500/30 px-2 py-0.5 rounded-md">
+                          <div key={cIdx} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                              <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
                                 Card #{cIdx + 1}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -2696,7 +3524,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     });
                                   }}
                                   title="Duplicate Card"
-                                  className="p-1 text-slate-400 hover:text-white"
+                                  className="p-1 text-slate-600 hover:text-slate-900"
                                 >
                                   <Copy className="h-3 w-3" />
                                 </button>
@@ -2709,7 +3537,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     }));
                                   }}
                                   title="Delete Card"
-                                  className="p-1 text-slate-500 hover:text-red-400"
+                                  className="p-1 text-slate-500 hover:text-red-600"
                                 >
                                   <Trash2 className="h-3 w-3" />
                                 </button>
@@ -2718,12 +3546,12 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               {/* Front Side */}
-                              <div className="space-y-1.5 rounded-lg border border-blue-500/30 bg-blue-950/20 p-3">
+                              <div className="space-y-1.5 rounded-lg border border-blue-200 bg-blue-50 p-3">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
                                     Card Front (Question / Prompt)
                                   </span>
-                                  <span className="text-[10px] text-blue-300/80">Visible Initially</span>
+                                  <span className="text-[10px] text-blue-600 font-medium">Visible Initially</span>
                                 </div>
                                 <textarea
                                   rows={2}
@@ -2737,17 +3565,17 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     });
                                   }}
                                   placeholder="Enter prompt, question, or term to remember..."
-                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+                                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                                 />
                               </div>
 
                               {/* Back Side */}
-                              <div className="space-y-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3">
+                              <div className="space-y-1.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
                                     Card Back (Answer / Solution)
                                   </span>
-                                  <span className="text-[10px] text-emerald-300/80">Revealed on Flip</span>
+                                  <span className="text-[10px] text-emerald-700">Revealed on Flip</span>
                                 </div>
                                 <textarea
                                   rows={2}
@@ -2761,7 +3589,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     });
                                   }}
                                   placeholder="Enter answer, explanation, or key takeaway..."
-                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 p-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                                 />
                               </div>
                             </div>
@@ -2771,13 +3599,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                       {/* Interactive In-Editor 3D Flip Card Test Preview */}
                       {(block.cards || []).length > 0 && (
-                        <div className="mt-4 rounded-xl border border-indigo-500/30 bg-slate-950/90 p-4">
+                        <div className="mt-4 rounded-xl border border-indigo-200 bg-white/95 p-4">
                           <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-indigo-800 uppercase tracking-wider flex items-center gap-1.5">
                               <Eye className="h-3.5 w-3.5" />
                               Live In-Editor Flip Test (Tap any card to test flip!)
                             </span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-slate-600">
                               Interactive Preview
                             </span>
                           </div>
@@ -2842,11 +3670,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {/* ------------------------------------------------------------- */}
                   {/* BOXES GRID BLOCK EDITOR */}
                   {/* ------------------------------------------------------------- */}
-                  {block.type === 'boxes' && (
+                  {(block.type === 'boxes' || block.type === 'card_grid' || block.type === 'box_grid') && (
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Card Tag / Badge
                           </label>
                           <input
@@ -2854,11 +3682,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.tag || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
                             placeholder="e.g. Highlights"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-xs font-semibold text-sky-300 block mb-1">
+                          <label className="text-xs font-semibold text-sky-800 block mb-1">
                             Section Heading
                           </label>
                           <input
@@ -2866,13 +3694,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.heading || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
                             placeholder="e.g. Core Features & Key Value Propositions"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white focus:border-sky-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Body Description (HTML enabled)
                         </label>
                         <textarea
@@ -2880,7 +3708,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                           value={block.body || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, body: e.target.value }))}
                           placeholder="Introductory text before boxes..."
-                          className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700"
                         />
                       </div>
 
@@ -2895,323 +3723,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         title="Section Visual / Placed Image"
                       />
 
-                      {/* Boxes List */}
-                      <div className="space-y-3 pt-2">
-                        <div className="flex items-center justify-between">
-                          <label className="text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
-                            <LayoutGrid className="h-3.5 w-3.5" />
-                            Boxes ({(block.boxes || []).length})
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const newBox: BoxItem = {
-                                title: 'New Feature or Value Pillar',
-                                badge: 'FEATURE',
-                                badgeColor: 'blue',
-                                desc: 'Clear, concise description of this feature or product benefit.',
-                                bullets: [
-                                  'Primary attribute or requirement',
-                                  'Key advantage or operational guideline'
-                                ],
-                                highlight: false
-                              };
-                              updateBlock(bIdx, b => ({
-                                ...b,
-                                boxes: [...(b.boxes || []), newBox]
-                              }));
-                            }}
-                            className="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 bg-sky-500/10 border border-sky-500/30 px-2.5 py-1 rounded-lg"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Add Box</span>
-                          </button>
-                        </div>
-
-                        {(block.boxes || []).map((box, bxIdx) => (
-                          <div key={bxIdx} className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-3">
-                            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                              <span className="text-[11px] font-bold text-sky-400 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded-md">
-                                Box #{bxIdx + 1}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    updateBlock(bIdx, b => {
-                                      const copy = [...(b.boxes || [])];
-                                      const cloned = JSON.parse(JSON.stringify(copy[bxIdx]));
-                                      copy.splice(bxIdx + 1, 0, cloned);
-                                      return { ...b, boxes: copy };
-                                    });
-                                  }}
-                                  title="Duplicate Box"
-                                  className="p-1 text-slate-400 hover:text-white"
-                                >
-                                  <Copy className="h-3 w-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    updateBlock(bIdx, b => ({
-                                      ...b,
-                                      boxes: (b.boxes || []).filter((_, idx) => idx !== bxIdx)
-                                    }));
-                                  }}
-                                  title="Delete Box"
-                                  className="p-1 text-slate-500 hover:text-red-400"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                              <div className="sm:col-span-2">
-                                <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">
-                                  Box Title
-                                </label>
-                                <input
-                                  type="text"
-                                  value={box.title || ''}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    updateBlock(bIdx, b => {
-                                      const copy = [...(b.boxes || [])];
-                                      copy[bxIdx] = { ...copy[bxIdx], title: val };
-                                      return { ...b, boxes: copy };
-                                    });
-                                  }}
-                                  placeholder="e.g. High Daily Limits"
-                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-bold text-white focus:border-sky-500 focus:outline-none"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">
-                                  Badge Text
-                                </label>
-                                <input
-                                  type="text"
-                                  value={box.badge || ''}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    updateBlock(bIdx, b => {
-                                      const copy = [...(b.boxes || [])];
-                                      copy[bxIdx] = { ...copy[bxIdx], badge: val };
-                                      return { ...b, boxes: copy };
-                                    });
-                                  }}
-                                  placeholder="e.g. MODULE 1 or POPULAR"
-                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white"
-                                />
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Style Variant:</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateBlock(bIdx, b => {
-                                    const copy = [...(b.boxes || [])];
-                                    copy[bxIdx] = { ...copy[bxIdx], highlight: false, gold: false, green: false };
-                                    return { ...b, boxes: copy };
-                                  });
-                                }}
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${!box.highlight && !box.gold && !box.green
-                                  ? 'bg-slate-700 text-white border-slate-500'
-                                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
-                                  }`}
-                              >
-                                Standard
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateBlock(bIdx, b => {
-                                    const copy = [...(b.boxes || [])];
-                                    copy[bxIdx] = { ...copy[bxIdx], highlight: !copy[bxIdx].highlight, gold: false, green: false };
-                                    return { ...b, boxes: copy };
-                                  });
-                                }}
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${box.highlight
-                                  ? 'bg-blue-600 text-white border-blue-400'
-                                  : 'bg-blue-950/40 text-blue-300 border-blue-900/60 hover:border-blue-700'
-                                  }`}
-                              >
-                                Highlight Blue
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateBlock(bIdx, b => {
-                                    const copy = [...(b.boxes || [])];
-                                    copy[bxIdx] = { ...copy[bxIdx], gold: !copy[bxIdx].gold, highlight: false, green: false };
-                                    return { ...b, boxes: copy };
-                                  });
-                                }}
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${box.gold
-                                  ? 'bg-amber-600 text-white border-amber-400'
-                                  : 'bg-amber-950/40 text-amber-300 border-amber-900/60 hover:border-amber-700'
-                                  }`}
-                              >
-                                Gold Accent
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateBlock(bIdx, b => {
-                                    const copy = [...(b.boxes || [])];
-                                    copy[bxIdx] = { ...copy[bxIdx], green: !copy[bxIdx].green, highlight: false, gold: false };
-                                    return { ...b, boxes: copy };
-                                  });
-                                }}
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${box.green
-                                  ? 'bg-emerald-600 text-white border-emerald-400'
-                                  : 'bg-emerald-950/40 text-emerald-300 border-emerald-900/60 hover:border-emerald-700'
-                                  }`}
-                              >
-                                Green Accent
-                              </button>
-                            </div>
-
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">
-                                Description / Body
-                              </label>
-                              <textarea
-                                rows={2}
-                                value={box.desc || ''}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  updateBlock(bIdx, b => {
-                                    const copy = [...(b.boxes || [])];
-                                    copy[bxIdx] = { ...copy[bxIdx], desc: val };
-                                    return { ...b, boxes: copy };
-                                  });
-                                }}
-                                placeholder="Summary of this pillar or feature..."
-                                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200"
-                              />
-                            </div>
-
-                            {/* Bullets List */}
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
-                                Box Bullet Points:
-                              </label>
-                              {(box.bullets || []).map((bullet, buIdx) => (
-                                <div key={buIdx} className="flex items-center gap-2">
-                                  <input
-                                    type="text"
-                                    value={bullet}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      updateBlock(bIdx, b => {
-                                        const copy = [...(b.boxes || [])];
-                                        const bCopy = [...(copy[bxIdx].bullets || [])];
-                                        bCopy[buIdx] = val;
-                                        copy[bxIdx] = { ...copy[bxIdx], bullets: bCopy };
-                                        return { ...b, boxes: copy };
-                                      });
-                                    }}
-                                    className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-200"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      updateBlock(bIdx, b => {
-                                        const copy = [...(b.boxes || [])];
-                                        copy[bxIdx] = {
-                                          ...copy[bxIdx],
-                                          bullets: (copy[bxIdx].bullets || []).filter((_, idx) => idx !== buIdx)
-                                        };
-                                        return { ...b, boxes: copy };
-                                      });
-                                    }}
-                                    className="p-1 text-slate-500 hover:text-red-400"
-                                  >
-                                    ✕
-                                  </button>
-                                </div>
-                              ))}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateBlock(bIdx, b => {
-                                    const copy = [...(b.boxes || [])];
-                                    copy[bxIdx] = {
-                                      ...copy[bxIdx],
-                                      bullets: [...(copy[bxIdx].bullets || []), 'New guideline or benefit']
-                                    };
-                                    return { ...b, boxes: copy };
-                                  });
-                                }}
-                                className="text-[11px] font-semibold text-sky-400 hover:underline pt-0.5"
-                              >
-                                + Add Bullet Point
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Live Boxes Preview in Course Architecture */}
-                      {(block.boxes || []).length > 0 && (
-                        <div className="mt-4 rounded-xl border border-sky-500/30 bg-slate-950/90 p-4">
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
-                              <Eye className="h-3.5 w-3.5" />
-                              Live In-Editor Boxes Preview
-                            </span>
-                            <span className="text-[11px] text-slate-400">
-                              Rendered Layout
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {(block.boxes || []).map((box, bxIdx) => (
-                              <div
-                                key={bxIdx}
-                                className={`rounded-xl border p-4 bg-slate-900/90 transition-all ${box.highlight
-                                  ? 'border-blue-500 shadow-md shadow-blue-500/10'
-                                  : box.gold
-                                    ? 'border-amber-500/80 shadow-md shadow-amber-500/10'
-                                    : box.green
-                                      ? 'border-emerald-500/80 shadow-md shadow-emerald-500/10'
-                                      : 'border-slate-800'
-                                  }`}
-                              >
-                                <div className="flex items-start justify-between gap-2 mb-2">
-                                  <h4 className="text-xs font-bold text-white leading-snug">
-                                    {box.title || 'Untitled Box'}
-                                  </h4>
-                                  {box.badge && (
-                                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${box.gold
-                                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                      : box.green
-                                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                        : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                                      }`}>
-                                      {box.badge}
-                                    </span>
-                                  )}
-                                </div>
-                                {box.desc && (
-                                  <p className="text-xs text-slate-300 mb-2 leading-relaxed">{box.desc}</p>
-                                )}
-                                {box.bullets && box.bullets.length > 0 && (
-                                  <ul className="text-xs text-slate-400 space-y-1 list-disc list-inside">
-                                    {box.bullets.map((b, bi) => (
-                                      <li key={bi}>{b}</li>
-                                    ))}
-                                  </ul>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      <BoxesGridEditor
+                        boxes={block.boxes || []}
+                        boxGridCols={block.boxGridCols}
+                        onChange={(nextBoxes, nextCols) =>
+                          updateBlock(bIdx, b => ({ ...b, boxes: nextBoxes, boxGridCols: nextCols }))
+                        }
+                      />
                     </div>
                   )}
 
@@ -3222,7 +3740,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Card Tag / Badge
                           </label>
                           <input
@@ -3230,11 +3748,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.tag || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
                             placeholder="e.g. FAQ or Drill-Down"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-xs font-semibold text-teal-300 block mb-1">
+                          <label className="text-xs font-semibold text-teal-800 block mb-1">
                             Section Heading
                           </label>
                           <input
@@ -3242,13 +3760,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.heading || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
                             placeholder="e.g. Key Questions & Step-by-Step Drop Downs"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white focus:border-teal-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-teal-500 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-slate-400 block mb-1">
+                        <label className="text-xs font-semibold text-slate-600 block mb-1">
                           Body Description (HTML enabled)
                         </label>
                         <textarea
@@ -3256,7 +3774,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                           value={block.body || ''}
                           onChange={(e) => updateBlock(bIdx, b => ({ ...b, body: e.target.value }))}
                           placeholder="Introductory text before drop downs..."
-                          className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700"
                         />
                       </div>
 
@@ -3274,7 +3792,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                       {/* Drop Down Items List */}
                       <div className="space-y-3 pt-2">
                         <div className="flex items-center justify-between">
-                          <label className="text-xs font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
+                          <label className="text-xs font-bold text-teal-800 uppercase tracking-wider flex items-center gap-1.5">
                             <ChevronDown className="h-3.5 w-3.5" />
                             Drop Down Items ({(block.collapsibles || []).length})
                           </label>
@@ -3297,7 +3815,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                 collapsibles: [...(b.collapsibles || []), newItem]
                               }));
                             }}
-                            className="text-xs font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 bg-teal-500/10 border border-teal-500/30 px-2.5 py-1 rounded-lg"
+                            className="text-xs font-bold text-teal-600 hover:text-teal-800 flex items-center gap-1 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             <span>Add Drop Down Item</span>
@@ -3305,9 +3823,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         </div>
 
                         {(block.collapsibles || []).map((item, itIdx) => (
-                          <div key={itIdx} className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-3">
-                            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                              <span className="text-[11px] font-bold text-teal-400 bg-teal-950/60 border border-teal-500/30 px-2 py-0.5 rounded-md">
+                          <div key={itIdx} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                              <span className="text-[11px] font-bold text-teal-600 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
                                 Drop Down #{itIdx + 1}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -3322,7 +3840,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     });
                                   }}
                                   title="Duplicate Drop Down"
-                                  className="p-1 text-slate-400 hover:text-white"
+                                  className="p-1 text-slate-600 hover:text-slate-900"
                                 >
                                   <Copy className="h-3 w-3" />
                                 </button>
@@ -3335,7 +3853,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     }));
                                   }}
                                   title="Delete Drop Down"
-                                  className="p-1 text-slate-500 hover:text-red-400"
+                                  className="p-1 text-slate-500 hover:text-red-600"
                                 >
                                   <Trash2 className="h-3 w-3" />
                                 </button>
@@ -3344,7 +3862,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                               <div className="sm:col-span-2">
-                                <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1 uppercase tracking-wider">
                                   Drop Down Header / Question
                                 </label>
                                 <input
@@ -3359,11 +3877,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     });
                                   }}
                                   placeholder="e.g. 1. What documents are needed?"
-                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-bold text-white focus:border-teal-500 focus:outline-none"
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-teal-500 focus:outline-none"
                                 />
                               </div>
                               <div>
-                                <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1 uppercase tracking-wider">
                                   Badge / Tag (Optional)
                                 </label>
                                 <input
@@ -3378,13 +3896,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     });
                                   }}
                                   placeholder="e.g. STEP 1 or FAQ"
-                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white"
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                                 />
                               </div>
                             </div>
 
                             <div>
-                              <label className="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">
+                              <label className="text-[10px] font-bold text-slate-600 block mb-1 uppercase tracking-wider">
                                 Expanded Body Content (HTML enabled)
                               </label>
                               <textarea
@@ -3399,13 +3917,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                   });
                                 }}
                                 placeholder="Detailed explanation revealed when opened..."
-                                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800"
                               />
                             </div>
 
                             {/* Bullets List */}
                             <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
+                              <label className="text-[10px] font-bold text-slate-600 block uppercase tracking-wider">
                                 Bullet Points inside Drop Down:
                               </label>
                               {(item.bullets || []).map((bullet, buIdx) => (
@@ -3423,7 +3941,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                         return { ...b, collapsibles: copy };
                                       });
                                     }}
-                                    className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-200"
+                                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs text-slate-800"
                                   />
                                   <button
                                     type="button"
@@ -3437,7 +3955,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                         return { ...b, collapsibles: copy };
                                       });
                                     }}
-                                    className="p-1 text-slate-500 hover:text-red-400"
+                                    className="p-1 text-slate-500 hover:text-red-600"
                                   >
                                     ✕
                                   </button>
@@ -3455,7 +3973,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     return { ...b, collapsibles: copy };
                                   });
                                 }}
-                                className="text-[11px] font-semibold text-teal-400 hover:underline pt-0.5"
+                                className="text-[11px] font-semibold text-teal-600 hover:underline pt-0.5"
                               >
                                 + Add Bullet Point
                               </button>
@@ -3466,13 +3984,13 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                       {/* Live Drop Downs Preview in Course Architecture */}
                       {(block.collapsibles || []).length > 0 && (
-                        <div className="mt-4 rounded-xl border border-teal-500/30 bg-slate-950/90 p-4">
+                        <div className="mt-4 rounded-xl border border-teal-200 bg-white/95 p-4">
                           <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-teal-800 uppercase tracking-wider flex items-center gap-1.5">
                               <Eye className="h-3.5 w-3.5" />
                               Live In-Editor Drop Downs Preview (Tap to toggle expand/collapse!)
                             </span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-slate-600">
                               Interactive Test
                             </span>
                           </div>
@@ -3484,32 +4002,32 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               return (
                                 <div
                                   key={itIdx}
-                                  className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden transition-all shadow-sm"
+                                  className="rounded-xl border border-slate-300 bg-white overflow-hidden transition-all shadow-sm"
                                 >
                                   <button
                                     type="button"
                                     onClick={() => setOpenPreviewCollapsibles(prev => ({ ...prev, [collKey]: !prev[collKey] }))}
-                                    className="w-full flex items-center justify-between p-3.5 text-left hover:bg-slate-800/60 transition-colors"
+                                    className="w-full flex items-center justify-between p-3.5 text-left hover:bg-slate-100 transition-colors"
                                   >
                                     <div className="flex items-center gap-2">
                                       {item.badge && (
-                                        <span className="text-[10px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full">
+                                        <span className="text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-full">
                                           {item.badge}
                                         </span>
                                       )}
-                                      <span className="text-xs font-bold text-white">
+                                      <span className="text-xs font-bold text-slate-900">
                                         {item.title || 'Untitled Drop Down'}
                                       </span>
                                     </div>
-                                    <ChevronDown className={`h-4 w-4 text-teal-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                                    <ChevronDown className={`h-4 w-4 text-teal-600 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                                   </button>
                                   {isOpen && (
-                                    <div className="p-3.5 pt-0 border-t border-slate-800/80 bg-slate-950/50 space-y-2 text-xs text-slate-300">
+                                    <div className="p-3.5 pt-0 border-t border-slate-200 bg-white/50 space-y-2 text-xs text-slate-700">
                                       {item.content && (
                                         <div dangerouslySetInnerHTML={{ __html: item.content }} />
                                       )}
                                       {item.bullets && item.bullets.length > 0 && (
-                                        <ul className="space-y-1 list-disc list-inside text-slate-300">
+                                        <ul className="space-y-1 list-disc list-inside text-slate-700">
                                           {item.bullets.map((b, bi) => (
                                             <li key={bi}>{b}</li>
                                           ))}
@@ -3533,7 +4051,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-xs font-semibold text-slate-400 block mb-1">
+                          <label className="text-xs font-semibold text-slate-600 block mb-1">
                             Card Tag / Badge
                           </label>
                           <input
@@ -3541,11 +4059,11 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.tag || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, tag: e.target.value }))}
                             placeholder="e.g. Visual Diagram"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-xs font-semibold text-pink-300 block mb-1">
+                          <label className="text-xs font-semibold text-pink-800 block mb-1">
                             Visual Section Title / Heading
                           </label>
                           <input
@@ -3553,7 +4071,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.heading || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, heading: e.target.value }))}
                             placeholder="e.g. Architecture Flowchart & Operational Lifecycle"
-                            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white focus:border-pink-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-pink-500 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -3575,21 +4093,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                   {/* ------------------------------------------------------------- */}
                   {/* DEDICATED CARD AUDIO EMBEDDING & VOICEOVER CONTROL */}
                   {/* ------------------------------------------------------------- */}
-                  <div className="mt-4 pt-3 border-t border-slate-800/80">
+                  <div className="mt-4 pt-3 border-t border-slate-200">
                     <div className={`rounded-xl border p-3.5 transition-all ${block.audioUrl
-                      ? 'border-blue-500/40 bg-gradient-to-r from-blue-950/60 to-slate-900/80 shadow-md shadow-blue-950/20'
-                      : 'border-slate-800/80 bg-slate-950/40 hover:border-slate-700'
+                      ? 'border-blue-200 bg-gradient-to-r from-blue-50 to-white shadow-md shadow-blue-100'
+                      : 'border-slate-200 bg-slate-50 hover:border-slate-300'
                       }`}>
                       <div className="flex items-center justify-between gap-2 mb-2.5">
                         <div className="flex items-center gap-2">
-                          <div className={`p-1 rounded-md ${block.audioUrl ? 'bg-blue-500/20 text-blue-300' : 'bg-slate-800 text-slate-400'}`}>
+                          <div className={`p-1 rounded-md ${block.audioUrl ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>
                             <Volume2 className="h-3.5 w-3.5" />
                           </div>
-                          <span className="text-xs font-bold text-slate-200">
+                          <span className="text-xs font-bold text-slate-800">
                             Card Audio Narration / Voiceover
                           </span>
                           {block.audioUrl ? (
-                            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                               Voiceover Active
                             </span>
@@ -3603,7 +4121,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         {block.audioUrl && (
                           <button
                             onClick={() => updateBlock(bIdx, b => ({ ...b, audioUrl: undefined, audioTitle: undefined }))}
-                            className="text-[11px] font-semibold text-red-400 hover:text-red-300 transition-colors"
+                            className="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors"
                             title="Remove audio voiceover from this card"
                           >
                             ✕ Remove Audio
@@ -3613,7 +4131,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                         <div className="sm:col-span-5">
-                          <label className="text-[11px] font-medium text-slate-400 block mb-1">
+                          <label className="text-[11px] font-medium text-slate-600 block mb-1">
                             Audio Label (Header in player)
                           </label>
                           <input
@@ -3621,12 +4139,12 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                             value={block.audioTitle || ''}
                             onChange={(e) => updateBlock(bIdx, b => ({ ...b, audioTitle: e.target.value }))}
                             placeholder={block.heading ? `Listen: ${block.heading.slice(0, 30)}` : 'e.g. Listen: Card Narration'}
-                            className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:border-blue-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                           />
                         </div>
 
                         <div className="sm:col-span-7">
-                          <label className="text-[11px] font-medium text-slate-400 block mb-1">
+                          <label className="text-[11px] font-medium text-slate-600 block mb-1">
                             Audio File / Path / URL
                           </label>
                           <div className="flex items-center gap-1.5">
@@ -3635,7 +4153,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                               value={block.audioUrl || ''}
                               onChange={(e) => updateBlock(bIdx, b => ({ ...b, audioUrl: e.target.value }))}
                               placeholder="media/audio1.mp3 or https://..."
-                              className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white font-mono placeholder-slate-600 focus:border-blue-500 focus:outline-none"
+                              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 font-mono placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                             />
                             <label className={`cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${uploadingAudioBlockIdx === bIdx
                               ? 'bg-blue-600/50 text-white cursor-wait animate-pulse'
@@ -3663,8 +4181,8 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
 
                       {/* Live in-editor audio player preview */}
                       {block.audioUrl && (
-                        <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300/80 shrink-0 flex items-center gap-1">
+                        <div className="mt-3 pt-2.5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 shrink-0 flex items-center gap-1">
                             <Headphones className="h-3 w-3" /> In-Editor Audio Preview:
                           </span>
                           <audio
@@ -3685,10 +4203,10 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
           </div>
 
           {/* Instructor / Facilitator Notes Card */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 shadow-sm space-y-3">
+          <div className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm space-y-3">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-slate-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <MessageSquare className="h-4 w-4 text-slate-600" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Instructor / Facilitator Speaking Guidance
               </h4>
             </div>
@@ -3697,7 +4215,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
               value={activeChapter.notes || ''}
               onChange={(e) => updateActiveChapter(c => ({ ...c, notes: e.target.value }))}
               placeholder="Private speaker notes: facilitation cues, questions to ask the branch team, or transition statements..."
-              className="w-full rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-slate-300 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
             />
           </div>
 

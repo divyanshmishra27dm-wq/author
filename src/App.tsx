@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { PlayerPreview, AvailableCourse } from './components/PlayerPreview';
 import { CourseEditor } from './components/CourseEditor';
@@ -8,6 +8,37 @@ import { AuthGate } from './components/AuthGate';
 import { CourseData, ViewportMode, RichCourseData } from './types/course';
 import { sampleBankDay3Course } from './utils/sampleBankDay3';
 import { getApiUrl, getAuthHeaders } from './utils/apiConfig';
+
+function findChangedPath(a: unknown, b: unknown, prefix = ''): string {
+  if (Object.is(a, b)) return '';
+  if (typeof a !== typeof b || a === null || b === null || typeof a !== 'object') {
+    return prefix || 'root';
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return `${prefix}.__len`;
+    let found = '';
+    for (let i = 0; i < a.length; i++) {
+      const sub = findChangedPath(a[i], b[i], `${prefix}.${i}`);
+      if (sub) {
+        if (found) return 'multi';
+        found = sub;
+      }
+    }
+    return found;
+  }
+  const objA = a as Record<string, unknown>;
+  const objB = b as Record<string, unknown>;
+  const keys = new Set([...Object.keys(objA), ...Object.keys(objB)]);
+  let found = '';
+  for (const k of keys) {
+    const sub = findChangedPath(objA[k], objB[k], prefix ? `${prefix}.${k}` : k);
+    if (sub) {
+      if (found) return 'multi';
+      found = sub;
+    }
+  }
+  return found;
+}
 
 function sanitizeUrl(url: string | null | undefined): string {
   if (!url) return '';
@@ -64,6 +95,60 @@ export function App() {
     name: '',
     chapters: []
   });
+  const [syncedRichCourse, setSyncedRichCourse] = useState<RichCourseData | null>(null);
+  const [editHistory, setEditHistory] = useState<RichCourseData[]>([]);
+  const lastEditTimeRef = useRef<number>(0);
+  const lastEditPathRef = useRef<string>('');
+
+  const setBaselineCourse = (data: RichCourseData) => {
+    const snapshot: RichCourseData = JSON.parse(JSON.stringify(data));
+    setRichCourse(snapshot);
+    setSyncedRichCourse(JSON.parse(JSON.stringify(snapshot)));
+    setEditHistory([]);
+    lastEditTimeRef.current = 0;
+    lastEditPathRef.current = '';
+  };
+
+  const handleEditorUpdateRichCourse = (updated: RichCourseData) => {
+    const now = Date.now();
+    const changedPath = findChangedPath(richCourse, updated);
+    if (!changedPath) {
+      setRichCourse(updated);
+      return;
+    }
+    const isSingleFieldRepeat =
+      changedPath !== 'multi' &&
+      !changedPath.endsWith('.__len') &&
+      changedPath === lastEditPathRef.current &&
+      now - lastEditTimeRef.current < 750;
+
+    setEditHistory(prev => {
+      if (prev.length > 0 && isSingleFieldRepeat) {
+        return prev;
+      }
+      return [...prev, JSON.parse(JSON.stringify(richCourse))];
+    });
+    lastEditTimeRef.current = now;
+    lastEditPathRef.current = changedPath;
+    setRichCourse(updated);
+  };
+
+  const handleUndoLastChange = () => {
+    if (editHistory.length === 0) return;
+    const previous = editHistory[editHistory.length - 1];
+    setEditHistory(prev => prev.slice(0, -1));
+    lastEditTimeRef.current = 0;
+    lastEditPathRef.current = '';
+    setRichCourse(previous);
+  };
+
+  const handleDiscardChanges = () => {
+    if (!syncedRichCourse) return;
+    setRichCourse(JSON.parse(JSON.stringify(syncedRichCourse)));
+    setEditHistory([]);
+    lastEditTimeRef.current = 0;
+    lastEditPathRef.current = '';
+  };
 
   // Fetch course chapters on mount or course switch
   const fetchCourseData = async (courseIdentifier?: string) => {
@@ -99,7 +184,7 @@ export function App() {
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.chapters && data.chapters.length > 0) {
-          setRichCourse({
+          setBaselineCourse({
             title: data.title || courseIdentifier,
             name: data.name || cleanReq,
             chapters: data.chapters
@@ -191,13 +276,13 @@ export function App() {
       setAvailableCourses([singleCourse]);
 
       if (info.courseData && info.courseData.chapters && info.courseData.chapters.length > 0) {
-        setRichCourse({
+        setBaselineCourse({
           title: info.title,
           name: info.filename || info.title,
           chapters: info.courseData.chapters
         });
       } else {
-        setRichCourse({
+        setBaselineCourse({
           title: info.title,
           name: info.filename || info.title,
           chapters: []
@@ -294,6 +379,9 @@ export function App() {
       if (res && res.ok) {
         const data = await res.json();
         if (data.success) {
+          setSyncedRichCourse(JSON.parse(JSON.stringify(richCourse)));
+          setEditHistory([]);
+          lastEditTimeRef.current = 0;
           let cleanUrl = sanitizeUrl(data.preview_url);
           if (typeof targetChapterIndex === 'number') {
             cleanUrl += `&ch=${targetChapterIndex}`;
@@ -335,7 +423,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Top Header */}
       <Header
         course={course}
@@ -349,7 +437,7 @@ export function App() {
         activeTab={activeTab}
         onLock={handleLock}
         onTabChange={async (tab) => {
-          if (tab === 'preview' && activeTab === 'editor') {
+          if (tab === 'preview' && activeTab === 'editor' && editHistory.length > 0) {
             await handleSyncPreview();
           }
           setActiveTab(tab);
@@ -381,23 +469,27 @@ export function App() {
         ) : (
           <CourseEditor
             richCourse={richCourse}
-            onUpdateRichCourse={setRichCourse}
+            onUpdateRichCourse={handleEditorUpdateRichCourse}
             onSyncPreview={handleSyncPreview}
             onPreviewSlide={handlePreviewSlide}
             isSyncing={isSyncing}
+            pendingChangesCount={editHistory.length}
+            canUndo={editHistory.length > 0}
+            onUndo={handleUndoLastChange}
+            onDiscardChanges={handleDiscardChanges}
           />
         )}
       </main>
 
       {/* Upload Modal */}
       {showUploadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-              <h3 className="text-lg font-bold text-white">Upload PowerPoint File</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fadeIn">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+              <h3 className="text-lg font-bold text-slate-900">Upload PowerPoint File</h3>
               <button
                 onClick={() => setShowUploadModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
               >
                 ✕
               </button>

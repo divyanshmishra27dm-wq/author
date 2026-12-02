@@ -32,38 +32,38 @@ export const Header: React.FC<HeaderProps> = ({
   const displayTitle = uploadedCourse ? uploadedCourse.title : (availableCourses && availableCourses.length > 0 ? availableCourses[0].title : 'No presentation loaded');
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-xs">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Brand / Logo */}
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-emerald-400 shadow-md shadow-blue-500/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-emerald-500 shadow-md shadow-blue-500/20">
             <Layers className="h-5 w-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-base tracking-tight text-white">
+              <span className="font-extrabold text-base tracking-tight text-slate-900">
                 PPTX to SCORM 2004 Converter
               </span>
-              <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-blue-400 border border-blue-500/30">
+              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-extrabold text-blue-700 border border-blue-200">
                 SCORM 2004 4th Ed.
               </span>
-              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20 hidden md:inline-flex">
+              <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200 hidden md:inline-flex">
                 Mobile Micro-Learning
               </span>
             </div>
-            <p className="text-xs text-slate-400 truncate max-w-[200px] sm:max-w-[340px]">
+            <p className="text-xs font-medium text-slate-600 truncate max-w-[200px] sm:max-w-[340px]">
               {displayTitle}
             </p>
           </div>
         </div>
 
         {/* Center Mode Switcher */}
-        <div className="flex items-center rounded-xl bg-slate-900 p-1 border border-slate-800">
+        <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
           <button
             onClick={() => onTabChange('preview')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeTab === 'preview'
                 ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
           >
             <Smartphone className="h-3.5 w-3.5" />
@@ -73,7 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onTabChange('editor')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeTab === 'editor'
                 ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -84,13 +84,13 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Right Actions */}
         <div className="flex items-center gap-2">
           {activeTab === 'preview' && (
-            <div className="hidden sm:flex items-center bg-slate-900 rounded-lg p-1 border border-slate-800">
+            <div className="hidden sm:flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200">
               <button
                 onClick={() => onViewportChange('mobile')}
                 title="Mobile Viewport (Responsive Micro-learning Cards)"
                 className={`p-1.5 rounded-md text-xs font-medium transition-all ${viewportMode === 'mobile'
-                    ? 'bg-slate-800 text-blue-400 shadow'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-white text-blue-600 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
                 <Smartphone className="h-4 w-4" />
@@ -99,8 +99,8 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => onViewportChange('desktop')}
                 title="Desktop / Tablet Viewport"
                 className={`p-1.5 rounded-md text-xs font-medium transition-all ${viewportMode === 'desktop'
-                    ? 'bg-slate-800 text-blue-400 shadow'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-white text-blue-600 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
                 <Monitor className="h-4 w-4" />
@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onUploadClick}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+            className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-2xs"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Upload PPT / SCORM</span>
@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenExport}
-            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-blue-500/20 hover:from-blue-500 hover:to-emerald-500 transition-all"
+            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-blue-500/20 hover:from-blue-500 hover:to-emerald-500 transition-all"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export SCORM / HTML</span>
@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onLock}
               title="Lock Studio (Require Password)"
-              className="flex items-center gap-1 p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-slate-700 transition-colors ml-1"
+              className="flex items-center gap-1 p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors ml-1"
             >
               <Lock className="h-3.5 w-3.5" />
             </button>

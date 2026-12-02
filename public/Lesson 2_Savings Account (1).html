@@ -450,8 +450,8 @@ body {
 
 .ppt-image-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
 }
 
 .ppt-image-gallery-item {
@@ -461,24 +461,27 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 5px;
-  padding: 7px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #f8fafc;
+  gap: 8px;
+  padding: 12px;
+  min-height: 148px;
+  border: 1px solid #244e76;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #123b63, #082746);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .ppt-image-gallery-item img {
   display: block;
   width: 100%;
-  height: 64px;
+  height: 104px;
   object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.12));
 }
 
 .ppt-image-gallery-item figcaption {
   width: 100%;
-  color: var(--muted);
-  font-size: 9px;
+  color: #e2edf8;
+  font-size: 10px;
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
@@ -2290,7 +2293,7 @@ details.box-collapsible[open] .box-chevron svg {
           </svg>
         </button>
         <div class="brand-lockup">
-          <span class="brand-pill">LESSON</span>
+          <span class="brand-pill">NIIT</span>
           <h1 id="headerTitle" class="header-title">Know Your Product – Savi</h1>
         </div>
         <div class="score-pill" id="scorePill" title="Quiz Mastery Score">0%</div>
@@ -2299,8 +2302,7 @@ details.box-collapsible[open] .box-chevron svg {
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
       <div class="sub-bar">
-        <span id="stepIndicator" class="step-label">Chapter 1 of 13</span>
-        <span id="lmsBadge" class="lms-status">Offline &amp; SCORM Ready</span>
+        <span id="stepIndicator" class="step-label">Topic 1 of 13</span>
       </div>
     </header>
 
@@ -2310,14 +2312,14 @@ details.box-collapsible[open] .box-chevron svg {
       <div class="drawer-header">
         <div>
           <div class="drawer-kicker">CURRICULUM</div>
-          <div class="drawer-title">All 13 Chapters</div>
+          <div class="drawer-title">All 13 Topics</div>
         </div>
         <button id="closeDrawerBtn" class="icon-btn dark" aria-label="Close Menu">✕</button>
       </div>
       <div class="drawer-stats">
         <div class="stat-box">
           <span class="stat-val" id="drawerCompleted">0/13</span>
-          <span class="stat-lbl">Chapters</span>
+          <span class="stat-lbl">Topics</span>
         </div>
         <div class="stat-box">
           <span class="stat-val" id="drawerScore">0%</span>
@@ -2555,32 +2557,17 @@ var COURSE_CHAPTERS = [
     "subtitle": "Know Your Product \u2013 Saving Bank Account (SB)",
     "blocks": [
       {
-        "type": "think",
-        "title": "Reflect & Think",
-        "prompt": "When a customer describes their everyday banking needs, how would you decide whether a Regular Savings Account, Savings Max, or a Speciale Savings product is the best fit\u2014and what would you need to verify before recommending one?",
-        "hint": "Start with the customer\u2019s balance pattern, location, transaction habits, and relevant product relationships. Match benefits to a stated need, then confirm current eligibility, fees, limits, and benefit conditions before making a promise."
-      },
-      {
         "type": "card",
         "tag": "Slide 1",
         "heading": "Know Your Product \u2013 Saving Bank Account (SB)",
         "imageSrc": null,
         "body": "",
-        "bullets": null,
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Welcome to Lesson\u00a02: Savings Accounts. In this Lesson, you'll get to know our Savings Bank account range: the Regular Savings Account, Savings Max, and the Speciale premium range. Before we begin, think about this: when a customer asks for \"a savings account\", what should you find out before recommending one? You need "
-        }
+        "bullets": null
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 1 visuals",
-        "images": [
-          {
-            "src": "media/image1.png",
-            "alt": "Divider icon"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_1.png",
+        "alt": "PowerPoint slide 1"
       }
     ]
   },
@@ -2595,21 +2582,12 @@ var COURSE_CHAPTERS = [
         "type": "section_hero",
         "tag": "LESSON 2  \u2022  SAVINGS ACCOUNTS",
         "heading": "Regular Savings Account",
-        "body": "Everyday banking with 24x7 access to your bank",
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Let's start with the Regular Savings Account: everyday banking, with 24x7 access to your bank. This is the everyday account. The premium variants that follow build on it."
-        }
+        "body": "Everyday banking with 24x7 access to your bank"
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 2 visuals",
-        "images": [
-          {
-            "src": "media/image1.png",
-            "alt": "Sub icon"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_2.png",
+        "alt": "PowerPoint slide 2"
       },
       {
         "type": "card",
@@ -2655,82 +2633,12 @@ var COURSE_CHAPTERS = [
             "gold": false
           }
         ],
-        "boxGridCols": 2,
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> The Regular Savings Account is designed to meet the customer's day-to-day banking needs, while giving 24x7 access to the bank. Let's look at its key features. First, the balance requirement. It depends on the branch location. The Average Monthly Balance, or AMB, is Rs. 10,000 in "
-        }
+        "boxGridCols": 2
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 3 visuals",
-        "images": [
-          {
-            "src": "media/image2.png",
-            "alt": "Balance Requirement icon"
-          },
-          {
-            "src": "media/image3.png",
-            "alt": "Demat Benefit icon"
-          },
-          {
-            "src": "media/image4.png",
-            "alt": "ATM Transactions Limits per Month icon"
-          },
-          {
-            "src": "media/image5.png",
-            "alt": "Debit Card icon"
-          }
-        ]
-      },
-      {
-        "type": "flashcards",
-        "title": "Key Concept Flip Cards",
-        "instruction": "Tap any card below to flip and review essential takeaways:",
-        "cards": [
-          {
-            "q": "What is the core purpose of a Regular Savings Account?",
-            "a": "It is designed for day-to-day banking needs with 24\u00d77 access. Check the applicable balance requirement and transaction limits for the customer\u2019s location and usage."
-          },
-          {
-            "q": "A customer wants an account with a stated AMB requirement of Rs. 25,000 and a balance-linked FD feature. Which product should you explore?",
-            "a": "Explore Savings Max. Its Money Maximiser facility can automatically convert balance to an FD when the applicable threshold is reached; confirm the current threshold and terms before quoting them."
-          },
-          {
-            "q": "What is a common pitfall when explaining insurance or other account benefits?",
-            "a": "Do not present a headline cover amount or benefit as unconditional. Explain that eligibility, activation conditions, exclusions, and current terms apply, and verify them before advising the customer."
-          }
-        ]
-      },
-      {
-        "type": "kyc_sorter",
-        "id": "ai_drag_sorter",
-        "title": "Savings Account Fit & Benefit Validation Drill",
-        "instruction": "Classify each statement/item below into Correct / Best Practice (true) vs Risk / Anti-Pattern / Ineligible (false):",
-        "trueLabel": "\u2713 Best Practice / Valid",
-        "falseLabel": "\u2715 Risk / Non-Compliant",
-        "docs": [
-          {
-            "name": "A customer in a Metro location asks about Regular Savings Account balance requirements; the representative explains the stated Rs. 10,000 AMB requirement and checks current product terms.",
-            "valid": true,
-            "note": "The outline states an AMB requirement of Rs. 10,000 in Metro and Urban locations. Confirm current terms before quoting."
-          },
-          {
-            "name": "A representative promises every Savings Max customer the maximum insurance cover without checking activation conditions or eligibility.",
-            "valid": false,
-            "note": "The outline mentions cover of up to Rs. 3.29 crore, but conditions apply. A headline amount must not be presented as guaranteed."
-          },
-          {
-            "name": "A representative describes the Savings Max Money Maximiser feature as automatically converting eligible balance to an FD, then verifies the applicable threshold and terms.",
-            "valid": true,
-            "note": "This reflects the feature described in the outline while avoiding an unsupported claim about the truncated threshold."
-          },
-          {
-            "name": "A representative tells a customer that the Regular Savings Account has five free non-HDFC Bank transactions in every transaction category, without checking the applicable limits.",
-            "valid": false,
-            "note": "The outline\u2019s transaction-limit text is incomplete and distinguishes financial and non-financial transactions. Verify the current schedule rather than generalizing."
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_3.png",
+        "alt": "PowerPoint slide 3"
       }
     ]
   },
@@ -2745,21 +2653,12 @@ var COURSE_CHAPTERS = [
         "type": "section_hero",
         "tag": "LESSON 2  \u2022  SAVINGS ACCOUNTS",
         "heading": "Savings Max",
-        "body": "Premium benefits with an AMB of just Rs. 25,000",
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Next, let's look at Savings Max: premium benefits with an AMB of just Rs. 25,000. Savings Max sits above the Regular Savings Account, with a higher balance requirement and richer debit card and insurance benefits."
-        }
+        "body": "Premium benefits with an AMB of just Rs. 25,000"
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 4 visuals",
-        "images": [
-          {
-            "src": "media/image6.png",
-            "alt": "Sub icon"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_4.png",
+        "alt": "PowerPoint slide 4"
       },
       {
         "type": "card",
@@ -2823,81 +2722,12 @@ var COURSE_CHAPTERS = [
             "gold": true
           }
         ],
-        "boxGridCols": 3,
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Savings Max needs an AMB of just Rs. 25,000, and it offers benefits in four areas. Debit card benefits: a free lifetime Platinum Debit Card for the primary account holder, with a daily cash withdrawal limit of Rs. 1 lakh and a shopping limit of Rs. 5 lakh. Customers get up to 1% "
-        }
+        "boxGridCols": 3
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 5 visuals",
-        "images": [
-          {
-            "src": "media/image5.png",
-            "alt": "DEBIT CARD BENEFITS icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "DEBIT CARD BENEFITS point 1 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "DEBIT CARD BENEFITS point 2 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "DEBIT CARD BENEFITS point 3 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "DEBIT CARD BENEFITS point 4 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "DEBIT CARD BENEFITS point 5 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "DEBIT CARD BENEFITS point 6 icon"
-          },
-          {
-            "src": "media/image1.png",
-            "alt": "BENEFITS ON A/C icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "BENEFITS ON A/C point 1 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "BENEFITS ON A/C point 2 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "BENEFITS ON A/C point 3 icon"
-          },
-          {
-            "src": "media/image8.png",
-            "alt": "OTHER PROD. BENEFITS icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "OTHER PROD. BENEFITS point 1 icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "OTHER PROD. BENEFITS point 2 icon"
-          },
-          {
-            "src": "media/image9.png",
-            "alt": "LOAN OFFERS icon"
-          },
-          {
-            "src": "media/image7.png",
-            "alt": "LOAN OFFERS point 1 icon"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_5.png",
+        "alt": "PowerPoint slide 5"
       },
       {
         "type": "card",
@@ -2943,55 +2773,12 @@ var COURSE_CHAPTERS = [
             "gold": false
           }
         ],
-        "boxGridCols": 2,
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Who can open a Savings Max Account? Hindu Undivided Families; foreign nationals residing in India; and minors above the age of 10 years. Minors above 10 can open a self-operated minor account, and an ATM or debit card can be issued to them. So yes, a 12-year-old can open a self-o"
-        }
+        "boxGridCols": 2
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 6 visuals",
-        "images": [
-          {
-            "src": "media/image10.png",
-            "alt": "Eligibility icon"
-          },
-          {
-            "src": "media/image11.png",
-            "alt": "Chip icon"
-          },
-          {
-            "src": "media/image12.png",
-            "alt": "Chip icon"
-          },
-          {
-            "src": "media/image13.png",
-            "alt": "Chip icon"
-          },
-          {
-            "src": "media/image2.png",
-            "alt": "Stat icon"
-          }
-        ]
-      },
-      {
-        "type": "quiz_mcq",
-        "id": "ai_scenario_quiz",
-        "title": "Mastery Scenario Knowledge Check",
-        "questions": [
-          {
-            "q": "A customer maintains a substantial balance, asks about Savings Max\u2019s FD feature, and is attracted by the insurance cover mentioned in a promotion. What is the best next step?",
-            "options": [
-              "Explore whether Savings Max fits the customer\u2019s needs, explain the stated AMB and Money Maximiser feature, and verify current thresholds, eligibility, and insurance activation conditions before quoting specifics.",
-              "Recommend Savings Max immediately and assure the customer that the FD conversion and maximum insurance cover apply automatically to every account.",
-              "Recommend a Speciale product because premium accounts always provide better value, without asking about the customer\u2019s needs or checking product eligibility.",
-              "Avoid discussing product features and ask the customer to choose an account without further guidance."
-            ],
-            "correct": 0,
-            "explanation": "This approach connects the product to the customer\u2019s balance and stated interests while avoiding unsupported guarantees. Savings Max is outlined with a Rs. 25,000 AMB requirement and a Money Maximiser facility, but the precise conversion threshold and insurance activation conditions are not specified here and must be verified against current terms. A needs-led recommendation with accurate disclosures supports customer trust and reduces mis-selling risk."
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_6.png",
+        "alt": "PowerPoint slide 6"
       }
     ]
   },
@@ -3063,29 +2850,9 @@ var COURSE_CHAPTERS = [
         }
       },
       {
-        "type": "quiz_blanks",
-        "id": "ai_blanks_drill",
-        "title": "Core Terminology & Standards Completion",
-        "wordBank": [
-          "Average Monthly Balance (AMB)",
-          "Money Maximiser",
-          "Demat",
-          "Speciale Activ"
-        ],
-        "items": [
-          {
-            "prompt": "The stated Savings Max balance requirement is Rs. 25,000 as _______.",
-            "answer": "Average Monthly Balance (AMB)"
-          },
-          {
-            "prompt": "Savings Max may use the _______ facility to convert balance to an FD when the applicable threshold is reached.",
-            "answer": "Money Maximiser"
-          },
-          {
-            "prompt": "The Regular Savings Account outline mentions a first-year annual maintenance charge waiver on a new _______ account.",
-            "answer": "Demat"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_7.png",
+        "alt": "PowerPoint slide 7"
       }
     ]
   },
@@ -3100,21 +2867,12 @@ var COURSE_CHAPTERS = [
         "type": "section_hero",
         "tag": "LESSON 2  \u2022  SAVINGS ACCOUNTS",
         "heading": "Speciale Savings",
-        "body": "The premium savings range",
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Now, let's look at Speciale Savings, our premium savings range. The Speciale range offers premium benefits based on the customer's profile. Let's see the range, and why it's worth pitching."
-        }
+        "body": "The premium savings range"
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 8 visuals",
-        "images": [
-          {
-            "src": "media/image14.png",
-            "alt": "Sub icon"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_8.png",
+        "alt": "PowerPoint slide 8"
       },
       {
         "type": "card",
@@ -3151,33 +2909,12 @@ var COURSE_CHAPTERS = [
             "gold": true
           }
         ],
-        "boxGridCols": 3,
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> What are our premium savings offerings? The new premium products are: the Speciale Activ account, also called the Home Loan Nav Enabler; the Speciale Salary account, in Platinum and Gold; Savings Plus, also known as 5 pe 5; and the Speciale Women's Gold account. Our other premium"
-        }
+        "boxGridCols": 3
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 9 visuals",
-        "images": [
-          {
-            "src": "media/image15.png",
-            "alt": "Speciale Activ Savings Account icon"
-          },
-          {
-            "src": "media/image16.png",
-            "alt": "Salary Speciale\u2019 program icon"
-          },
-          {
-            "src": "media/image17.png",
-            "alt": "Savings Plus Plan icon"
-          },
-          {
-            "src": "media/image18.png",
-            "alt": "Speciale Senior Citizen Account icon"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_9.png",
+        "alt": "PowerPoint slide 9"
       },
       {
         "type": "card",
@@ -3227,45 +2964,12 @@ var COURSE_CHAPTERS = [
             "gold": false
           }
         ],
-        "boxGridCols": 4,
-        "callout": {
-          "type": "tip",
-          "text": "<strong>Facilitator Insight:</strong> Why should you pitch a Speciale account? Because it benefits both the customer and the bank. For the customer, a Speciale account offers exclusive benefits based on their profile or profession. For the bank, it brings a much higher Average Ticket Size. For example, Speciale Plati"
-        }
+        "boxGridCols": 4
       },
       {
-        "type": "image_gallery",
-        "tag": "Slide 10 visuals",
-        "images": [
-          {
-            "src": "media/image19.png",
-            "alt": "Exclusive icon"
-          }
-        ]
-      },
-      {
-        "type": "quiz_match",
-        "id": "ai_match_drill",
-        "title": "Concept & Operational Impact Matching",
-        "options": [
-          "Regular Savings Account",
-          "Savings Max",
-          "Speciale Activ Savings Account"
-        ],
-        "pairs": [
-          {
-            "left": "A customer wants a day-to-day banking account with 24\u00d77 access and asks about the applicable location-based balance requirement.",
-            "answer": "Regular Savings Account"
-          },
-          {
-            "left": "A customer is interested in a stated Rs. 25,000 AMB requirement and a balance-linked FD feature.",
-            "answer": "Savings Max"
-          },
-          {
-            "left": "A customer has an HDFC Bank Home Loan and wants to explore rewards connected with paying home loan EMIs.",
-            "answer": "Speciale Activ Savings Account"
-          }
-        ]
+        "type": "image",
+        "src": "media/slide_a93a015288_10.png",
+        "alt": "PowerPoint slide 10"
       }
     ]
   },
@@ -3282,11 +2986,16 @@ var COURSE_CHAPTERS = [
         "badge": "VIDEO WALKTHROUGH",
         "duration": "4m 30s",
         "title": "Play the video to learn all the steps to open a physical account.",
-        "embedUrl": "media/media1.mp4",
+        "embedUrl": "media/a93a015288_media1.mp4",
         "watchFor": [
           "Key operational steps, framework implementation, and customer interactions.",
           "Zero-defect compliance standards and quality verification."
         ]
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_11.png",
+        "alt": "PowerPoint slide 11"
       }
     ]
   },
@@ -3303,11 +3012,16 @@ var COURSE_CHAPTERS = [
         "badge": "VIDEO WALKTHROUGH",
         "duration": "4m 30s",
         "title": "One Account Four Checkpoints",
-        "embedUrl": "media/media2.mp4",
+        "embedUrl": "media/a93a015288_media2.mp4",
         "watchFor": [
           "Key operational steps, framework implementation, and customer interactions.",
           "Zero-defect compliance standards and quality verification."
         ]
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_12.png",
+        "alt": "PowerPoint slide 12"
       }
     ]
   },
@@ -3322,9 +3036,14 @@ var COURSE_CHAPTERS = [
         "type": "card",
         "tag": "Slide 13",
         "heading": "Click here to check your knowledge.",
-        "imageSrc": "media/image22.png",
+        "imageSrc": "media/a93a015288_image22.png",
         "body": "",
         "bullets": null
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_13.png",
+        "alt": "PowerPoint slide 13"
       },
       {
         "type": "card",
@@ -3357,6 +3076,11 @@ var COURSE_CHAPTERS = [
         "boxGridCols": 2
       },
       {
+        "type": "image",
+        "src": "media/slide_a93a015288_14.png",
+        "alt": "PowerPoint slide 14"
+      },
+      {
         "type": "card",
         "tag": "Slide 15",
         "heading": "Decide which documents are \"Valid\" or \"Not Valid\" as address proof",
@@ -3387,6 +3111,11 @@ var COURSE_CHAPTERS = [
         "boxGridCols": 2
       },
       {
+        "type": "image",
+        "src": "media/slide_a93a015288_15.png",
+        "alt": "PowerPoint slide 15"
+      },
+      {
         "type": "card",
         "tag": "Slide 16",
         "heading": "Flip to get answer for Sales Call Execution steps and Micro Markets",
@@ -3415,6 +3144,11 @@ var COURSE_CHAPTERS = [
           }
         ],
         "boxGridCols": 2
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_16.png",
+        "alt": "PowerPoint slide 16"
       }
     ]
   },
@@ -3431,11 +3165,16 @@ var COURSE_CHAPTERS = [
         "badge": "VIDEO WALKTHROUGH",
         "duration": "4m 30s",
         "title": "Video- For Demo purpose- Marathi",
-        "embedUrl": "media/media3.mp4",
+        "embedUrl": "media/a93a015288_media3.mp4",
         "watchFor": [
           "Key operational steps, framework implementation, and customer interactions.",
           "Zero-defect compliance standards and quality verification."
         ]
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_17.png",
+        "alt": "PowerPoint slide 17"
       }
     ]
   },
@@ -3452,11 +3191,16 @@ var COURSE_CHAPTERS = [
         "badge": "VIDEO WALKTHROUGH",
         "duration": "4m 30s",
         "title": "Video- For Demo purpose- Hindi",
-        "embedUrl": "media/media4.mp4",
+        "embedUrl": "media/a93a015288_media4.mp4",
         "watchFor": [
           "Key operational steps, framework implementation, and customer interactions.",
           "Zero-defect compliance standards and quality verification."
         ]
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_18.png",
+        "alt": "PowerPoint slide 18"
       }
     ]
   },
@@ -3473,11 +3217,16 @@ var COURSE_CHAPTERS = [
         "badge": "VIDEO WALKTHROUGH",
         "duration": "4m 30s",
         "title": "Video- For Demo purpose - Telugu",
-        "embedUrl": "media/media5.mp4",
+        "embedUrl": "media/a93a015288_media5.mp4",
         "watchFor": [
           "Key operational steps, framework implementation, and customer interactions.",
           "Zero-defect compliance standards and quality verification."
         ]
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_19.png",
+        "alt": "PowerPoint slide 19"
       }
     ]
   },
@@ -3495,6 +3244,11 @@ var COURSE_CHAPTERS = [
         "imageSrc": null,
         "body": "",
         "bullets": null
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_20.png",
+        "alt": "PowerPoint slide 20"
       }
     ]
   },
@@ -3512,6 +3266,11 @@ var COURSE_CHAPTERS = [
         "imageSrc": null,
         "body": "",
         "bullets": null
+      },
+      {
+        "type": "image",
+        "src": "media/slide_a93a015288_21.png",
+        "alt": "PowerPoint slide 21"
       }
     ]
   }
@@ -3645,7 +3404,12 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
     quickIndexBtn: document.getElementById('quickIndexBtn')
   };
 
-  els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
+  document.querySelectorAll('.brand-pill').forEach(el => {
+    el.textContent = 'NIIT';
+  });
+  if (els.lmsBadge) {
+    els.lmsBadge.style.display = 'none';
+  }
 
   function computeScore() {
     let total = 0;
@@ -3725,19 +3489,11 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
     if (els.progressFill) els.progressFill.style.width = `${progPct}%`;
     if (els.stepIndicator) {
       els.stepIndicator.textContent = state.completed
-        ? `Status: Completed ✓ · All ${COURSE_CHAPTERS.length} Chapters Visited`
-        : `Chapter ${state.currentChapter + 1} of ${COURSE_CHAPTERS.length} · ${visitedCount} Visited`;
+        ? `Status: Completed ✓ · All ${COURSE_CHAPTERS.length} Topics Visited`
+        : `Topic ${state.currentChapter + 1} of ${COURSE_CHAPTERS.length} · ${visitedCount} Visited`;
     }
     if (els.lmsBadge) {
-      if (state.completed) {
-        els.lmsBadge.textContent = '✓ SCORM: Completed';
-        els.lmsBadge.style.color = '#34d399';
-        els.lmsBadge.style.borderColor = '#10b981';
-      } else {
-        els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
-        els.lmsBadge.style.color = '';
-        els.lmsBadge.style.borderColor = '';
-      }
+      els.lmsBadge.style.display = 'none';
     }
     if (els.bottomTag) els.bottomTag.textContent = `${String(state.currentChapter + 1).padStart(2, '0')} / ${COURSE_CHAPTERS.length}`;
     if (els.drawerCompleted) els.drawerCompleted.textContent = `${visitedCount}/${COURSE_CHAPTERS.length}`;
@@ -3745,7 +3501,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
 
     const drawerTitleEl = document.querySelector('.drawer-title');
     if (drawerTitleEl) {
-      drawerTitleEl.textContent = `All ${COURSE_CHAPTERS.length} Chapters`;
+      drawerTitleEl.textContent = `All ${COURSE_CHAPTERS.length} Topics`;
     }
     const statBoxes = document.querySelectorAll('.drawer-stats .stat-box');
     if (statBoxes && statBoxes.length >= 3) {
@@ -3953,27 +3709,22 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
     `;
   }
 
-  function renderStats(stats) {
-    if (!stats || !stats.length) return '';
-    return `
-      <div class="stat-grid">
-        ${stats.map(st => `
-          <div class="stat-tile">
-            <div class="stat-tile-val">${escapeHtml(st.value || '')}</div>
-            <div class="stat-tile-lbl">${escapeHtml(st.label || '')}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
+  function isFacilitatorInsightCallout(callout) {
+    if (!callout || !callout.text) return false;
+    const plain = String(callout.text).replace(/<[^>]*>/g, '').trim();
+    return /^facilitator\s+insights?\s*:/i.test(plain);
+  }
+
+  function renderCallout(callout) {
+    if (!callout || !callout.text || isFacilitatorInsightCallout(callout)) return '';
+    return `<div class="callout ${callout.type || ''}">${callout.text}</div>`;
   }
 
   function renderBlock(block) {
     const audioHtml = renderAudioBar(block.audioUrl, block.audioTitle);
 
     if (block.type === 'section_hero') {
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <div class="section-hero-card">
           ${block.tag ? `<div class="section-hero-eyebrow">${escapeHtml(block.tag)}</div>` : ''}
@@ -4029,24 +3780,6 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
       `;
     }
 
-    if (block.type === 'image_gallery') {
-      const images = Array.isArray(block.images) ? block.images : [];
-      if (!images.length) return '';
-      return `
-        <section class="ppt-image-gallery" aria-label="${escapeHtml(block.tag || 'Slide visuals')}">
-          ${block.tag ? `<span class="card-tag">${escapeHtml(block.tag)}</span>` : ''}
-          <div class="ppt-image-gallery-grid">
-            ${images.map((image, index) => `
-              <figure class="ppt-image-gallery-item" key="${index}">
-                <img src="${escapeHtml(image.src || '')}" alt="${escapeHtml(image.alt || '')}" loading="lazy" />
-                ${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ''}
-              </figure>
-            `).join('')}
-          </div>
-        </section>
-      `;
-    }
-
     if (block.type === 'think') {
       return `
         <section class="card">
@@ -4066,9 +3799,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
       const imageHtml = block.imageSrc
         ? `<div class="card-hero-image-wrap"><img src="${escapeHtml(block.imageSrc)}" alt="" class="card-hero-image" loading="lazy" /></div>`
         : '';
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <section class="card">
           ${block.tag ? `<span class="card-tag">${block.tag}</span>` : ''}
@@ -4090,7 +3821,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           <h2>${block.heading || block.title || ''}</h2>
           ${block.body || ''}
           ${renderTable({ headers: block.headers, rows: block.rows })}
-          ${block.callout ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>` : ''}
+          ${renderCallout(block.callout)}
         </section>
       `;
     }
@@ -4099,9 +3830,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
       const imageHtml = block.imageSrc
         ? `<div class="card-hero-image-wrap"><img src="${escapeHtml(block.imageSrc)}" alt="" class="card-hero-image" loading="lazy" /></div>`
         : '';
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <section class="card">
           ${block.tag ? `<span class="card-tag">${block.tag}</span>` : ''}
@@ -4122,13 +3851,10 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
       const bulletsHtml = block.bullets
         ? `<ul class="rich-list ${block.listTone || ''}">${block.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`
         : '';
-      const statsHtml = block.stats ? renderStats(block.stats) : '';
       const boxesHtml = block.boxes ? renderBoxes(block.boxes, block.boxGridCols) : '';
       const collapsiblesHtml = block.collapsibles ? renderCollapsibles(block.collapsibles) : '';
       const tableHtml = block.table ? renderTable(block.table) : '';
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <section class="card">
           ${block.tag ? `<span class="card-tag">${block.tag}</span>` : ''}
@@ -4136,7 +3862,6 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           <h2>${block.heading}</h2>
           ${imageHtml}
           ${block.body || ''}
-          ${statsHtml}
           ${bulletsHtml}
           ${boxesHtml}
           ${collapsiblesHtml}
@@ -4154,7 +3879,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           <h2>${block.heading || block.title || 'Key Metrics & Data'}</h2>
           ${block.body || ''}
           ${renderStats(block.stats || block.items)}
-          ${block.callout ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>` : ''}
+          ${renderCallout(block.callout)}
         </section>
       `;
     }
@@ -4221,26 +3946,26 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           ${audioHtml}
           <h2 style="margin:0 0 8px;font-size:17px;color:var(--hdfc-navy);">${escapeHtml(title)}</h2>
           ${qList.map((q, qi) => {
-            const key = `${block.id}_q${qi}`;
-            const chosen = state.answers[key];
-            const answered = chosen !== undefined;
-            return `
+        const key = `${block.id}_q${qi}`;
+        const chosen = state.answers[key];
+        const answered = chosen !== undefined;
+        return `
               <div class="q-block">
                 <div class="q-text">${escapeHtml(q.q || q.question || '')}</div>
                 <div class="opt-list">
                   ${(q.options || []).map((opt, oi) => {
-                    let cls = 'opt-btn';
-                    if (answered) {
-                      if (oi === q.correct) cls += ' correct';
-                      else if (oi === chosen) cls += ' wrong';
-                    }
-                    return `<button type="button" class="${cls}" data-qid="${block.id}" data-qi="${qi}" data-oi="${oi}">${escapeHtml(opt)}</button>`;
-                  }).join('')}
+          let cls = 'opt-btn';
+          if (answered) {
+            if (oi === q.correct) cls += ' correct';
+            else if (oi === chosen) cls += ' wrong';
+          }
+          return `<button type="button" class="${cls}" data-qid="${block.id}" data-qi="${qi}" data-oi="${oi}">${escapeHtml(opt)}</button>`;
+        }).join('')}
                 </div>
                 ${answered ? `<div class="q-feedback ${chosen === q.correct ? 'ok' : 'err'}">${chosen === q.correct ? '✓ Correct! ' : '✕ Review: '}${escapeHtml(q.explanation || '')}</div>` : ''}
               </div>
             `;
-          }).join('')}
+      }).join('')}
         </section>
       `;
     }
@@ -4314,14 +4039,12 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
         const chosen = state.answers[key];
         const answered = chosen !== undefined;
         const isCorrect = chosen === d.valid;
-        const trueLabel = block.trueLabel || (block.id && block.id.includes('kyc') ? '✓ Valid Address OVD' : '✓ Valid / Best Practice');
-        const falseLabel = block.falseLabel || (block.id && block.id.includes('kyc') ? '✕ Not Address OVD' : '✕ Risk / Non-Compliant');
         return `
               <div class="sorter-item">
                 <div class="sorter-doc">${d.name}</div>
                 <div class="sorter-btns">
-                  <button type="button" class="sort-choice ${answered && chosen === true ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="true">${trueLabel}</button>
-                  <button type="button" class="sort-choice ${answered && chosen === false ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="false">${falseLabel}</button>
+                  <button type="button" class="sort-choice ${answered && chosen === true ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="true">✓ Valid Address OVD</button>
+                  <button type="button" class="sort-choice ${answered && chosen === false ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="false">✕ Not Address OVD</button>
                 </div>
                 ${answered ? `<div class="q-feedback ${isCorrect ? 'ok' : 'err'}">${isCorrect ? '✓ Spot on! ' : '✕ Note: '}${d.note}</div>` : ''}
               </div>
@@ -4378,9 +4101,8 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
     return '';
   }
 
-  function renderChapter(preserveScroll = false) {
+  function renderChapter() {
     try {
-      const savedScrollY = (preserveScroll && typeof window !== 'undefined') ? (window.scrollY || window.pageYOffset || 0) : 0;
       // Pause any currently playing audio before rendering
       document.querySelectorAll('audio').forEach(a => {
         try { if (!a.paused) a.pause(); } catch (e) { }
@@ -4411,7 +4133,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           const audioHtml = renderAudioBar(uBlock.audioUrl, uBlock.audioTitle);
           els.main.innerHTML = `
             <div class="chapter-hero" style="margin-bottom:12px;">
-              <span class="hero-kicker">CHAPTER ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
+              <span class="hero-kicker">TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
               <h1 class="hero-title">${escapeHtml(ch.title || displayText)}</h1>
             </div>
             <div class="url-fullpage-redirect" onclick="openExternalLink(event, '${safeTarget}')">
@@ -4446,7 +4168,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           const firstBlock = ch.blocks && ch.blocks[0];
           const isFirstSectionHero = firstBlock && (firstBlock.type === 'section_hero' || (firstBlock.heading && firstBlock.heading.trim().toLowerCase() === (ch.title || '').trim().toLowerCase()));
 
-          let heroKicker = `CHAPTER ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}`;
+          let heroKicker = `TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}`;
           if (firstBlock && firstBlock.tag) {
             heroKicker = `${heroKicker} · ${escapeHtml(firstBlock.tag)}`;
           }
@@ -4454,7 +4176,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           let heroSub = ch.subtitle || (firstBlock && firstBlock.body ? firstBlock.body : '');
           let heroCalloutHtml = '';
           if (isFirstSectionHero && firstBlock.callout) {
-            heroCalloutHtml = `<div class="callout ${firstBlock.callout.type || ''}">${firstBlock.callout.text}</div>`;
+            heroCalloutHtml = renderCallout(firstBlock.callout);
           }
 
           const renderedBlocksHtml = (ch.blocks || []).slice(isFirstSectionHero ? 1 : 0).map(b => {
@@ -4468,22 +4190,17 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
 
           els.main.innerHTML = `
             <div class="chapter-hero">
-              <span class="hero-kicker">${heroKicker}</span>
+              <span class="hero-kicker">TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
               <h1 class="hero-title">${ch.title || ''}</h1>
-              ${heroSub ? `<p class="hero-desc">${heroSub}</p>` : ''}
-              ${heroCalloutHtml}
+              <p class="hero-desc">${ch.subtitle || ''}</p>
             </div>
-            ${renderedBlocksHtml}
+            ${blocksHtml}
           `;
         }
         bindDynamicEvents();
       }
       try {
-        if (preserveScroll) {
-          window.scrollTo({ top: savedScrollY, behavior: 'instant' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (scrollErr) { }
     } catch (e) {
       console.error('Fatal renderChapter error:', e);
@@ -4507,49 +4224,17 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
       });
     });
 
-    // MCQ - In-place DOM update without full page re-render
+    // MCQ
     els.main.querySelectorAll('.opt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const qid = btn.dataset.qid;
-        const qi = Number(btn.dataset.qi);
-        const oi = Number(btn.dataset.oi);
-        const key = `${qid}_q${qi}`;
-        state.answers[key] = oi;
+        const key = `${btn.dataset.qid}_q${btn.dataset.qi}`;
+        state.answers[key] = Number(btn.dataset.oi);
         persist();
-
-        // Update in-place without rebuilding the DOM
-        const qBlock = btn.closest('.q-block');
-        if (qBlock) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === qid) : null;
-          let qObj = null;
-          if (block) {
-            if (Array.isArray(block.questions)) qObj = block.questions[qi];
-            else if (qi === 0 && block.options) qObj = { options: block.options, correct: block.correct, explanation: block.explanation };
-          }
-          const correctIdx = qObj ? qObj.correct : undefined;
-          const explanation = qObj ? (qObj.explanation || '') : '';
-
-          qBlock.querySelectorAll('.opt-btn').forEach(b => {
-            const bOi = Number(b.dataset.oi);
-            b.classList.remove('correct', 'wrong');
-            if (bOi === correctIdx) b.classList.add('correct');
-            else if (bOi === oi) b.classList.add('wrong');
-          });
-
-          let fb = qBlock.querySelector('.q-feedback');
-          if (!fb) {
-            fb = document.createElement('div');
-            qBlock.appendChild(fb);
-          }
-          const isCorrect = (oi === correctIdx);
-          fb.className = `q-feedback ${isCorrect ? 'ok' : 'err'}`;
-          fb.innerHTML = `${isCorrect ? '✓ Correct! ' : '✕ Review: '}${escapeHtml(explanation)}`;
-        }
+        renderChapter();
       });
     });
 
-    // Blanks - In-place DOM update without full page re-render
+    // Blanks
     els.main.querySelectorAll('.blank-input').forEach(sel => {
       sel.addEventListener('change', () => {
         state.answers[`${sel.dataset.bid}_b${sel.dataset.bi}`] = sel.value;
@@ -4558,43 +4243,13 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
     });
     els.main.querySelectorAll('.check-blanks-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const bid = btn.dataset.bid;
-        state.answers[`${bid}_checked`] = true;
+        state.answers[`${btn.dataset.bid}_checked`] = true;
         persist();
-
-        const card = btn.closest('.quiz-card');
-        if (card) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === bid) : null;
-          const items = (block && block.items) ? block.items : [];
-
-          card.querySelectorAll('.blank-row').forEach((row, bi) => {
-            const sel = row.querySelector('.blank-input');
-            const item = items[bi];
-            if (sel && item) {
-              const val = (sel.value || '').trim().toLowerCase();
-              const isOk = val === (item.answer || '').trim().toLowerCase();
-              sel.classList.remove('ok', 'err');
-              sel.classList.add(isOk ? 'ok' : 'err');
-
-              let fb = row.querySelector('.q-feedback');
-              if (!isOk) {
-                if (!fb) {
-                  fb = document.createElement('div');
-                  row.appendChild(fb);
-                }
-                fb.className = 'q-feedback err';
-                fb.innerHTML = `Correct answer: <strong>${escapeHtml(item.answer)}</strong>`;
-              } else if (fb) {
-                fb.remove();
-              }
-            }
-          });
-        }
+        renderChapter();
       });
     });
 
-    // Match - In-place DOM update without full page re-render
+    // Match
     els.main.querySelectorAll('.match-select').forEach(sel => {
       sel.addEventListener('change', () => {
         state.answers[`${sel.dataset.mid}_m${sel.dataset.pi}`] = sel.value;
@@ -4603,73 +4258,18 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
     });
     els.main.querySelectorAll('.check-match-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const mid = btn.dataset.mid;
-        state.answers[`${mid}_checked`] = true;
+        state.answers[`${btn.dataset.mid}_checked`] = true;
         persist();
-
-        const card = btn.closest('.quiz-card');
-        if (card) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === mid) : null;
-          const pairs = (block && block.pairs) ? block.pairs : [];
-
-          card.querySelectorAll('.match-row').forEach((row, pi) => {
-            const sel = row.querySelector('.match-select');
-            const pair = pairs[pi];
-            if (sel && pair) {
-              const isOk = (sel.value === pair.answer);
-              sel.classList.remove('ok', 'err');
-              sel.classList.add(isOk ? 'ok' : 'err');
-
-              let fb = row.querySelector('.q-feedback');
-              if (!isOk) {
-                if (!fb) {
-                  fb = document.createElement('div');
-                  row.appendChild(fb);
-                }
-                fb.className = 'q-feedback err';
-                fb.innerHTML = `Best match: <strong>${escapeHtml(pair.answer)}</strong>`;
-              } else if (fb) {
-                fb.remove();
-              }
-            }
-          });
-        }
+        renderChapter();
       });
     });
 
-    // KYC Sorter - In-place DOM update without full page re-render
+    // KYC Sorter
     els.main.querySelectorAll('.sort-choice').forEach(btn => {
       btn.addEventListener('click', () => {
-        const sid = btn.dataset.sid;
-        const di = Number(btn.dataset.di);
-        const val = (btn.dataset.val === 'true');
-        state.answers[`${sid}_s${di}`] = val;
+        state.answers[`${btn.dataset.sid}_s${btn.dataset.di}`] = (btn.dataset.val === 'true');
         persist();
-
-        const item = btn.closest('.sorter-item');
-        if (item) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === sid) : null;
-          const doc = (block && block.docs) ? block.docs[di] : null;
-          const isCorrect = doc ? (val === doc.valid) : false;
-
-          item.querySelectorAll('.sort-choice').forEach(b => {
-            b.classList.remove('selected-ok', 'selected-err');
-            const bVal = (b.dataset.val === 'true');
-            if (bVal === val) {
-              b.classList.add(isCorrect ? 'selected-ok' : 'selected-err');
-            }
-          });
-
-          let fb = item.querySelector('.q-feedback');
-          if (!fb) {
-            fb = document.createElement('div');
-            item.appendChild(fb);
-          }
-          fb.className = `q-feedback ${isCorrect ? 'ok' : 'err'}`;
-          fb.textContent = `${isCorrect ? '✓ Spot on! ' : '✕ Note: '}${doc ? doc.note : ''}`;
-        }
+        renderChapter();
       });
     });
 
@@ -4812,7 +4412,7 @@ window.COURSE_STORAGE_KEY = "scorm_Lesson_2__Savings_Accounts";
           score: pct
         }, '*');
       }
-    } catch(e) {}
+    } catch (e) { }
 
     showCompletionBanner(pct);
     closeDrawer();

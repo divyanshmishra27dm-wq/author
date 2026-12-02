@@ -122,7 +122,12 @@
     quickIndexBtn: document.getElementById('quickIndexBtn')
   };
 
-  els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
+  document.querySelectorAll('.brand-pill').forEach(el => {
+    el.textContent = 'NIIT';
+  });
+  if (els.lmsBadge) {
+    els.lmsBadge.style.display = 'none';
+  }
 
   function computeScore() {
     let total = 0;
@@ -202,19 +207,11 @@
     if (els.progressFill) els.progressFill.style.width = `${progPct}%`;
     if (els.stepIndicator) {
       els.stepIndicator.textContent = state.completed
-        ? `Status: Completed ✓ · All ${COURSE_CHAPTERS.length} Chapters Visited`
-        : `Chapter ${state.currentChapter + 1} of ${COURSE_CHAPTERS.length} · ${visitedCount} Visited`;
+        ? `Status: Completed ✓ · All ${COURSE_CHAPTERS.length} Topics Visited`
+        : `Topic ${state.currentChapter + 1} of ${COURSE_CHAPTERS.length} · ${visitedCount} Visited`;
     }
     if (els.lmsBadge) {
-      if (state.completed) {
-        els.lmsBadge.textContent = '✓ SCORM: Completed';
-        els.lmsBadge.style.color = '#34d399';
-        els.lmsBadge.style.borderColor = '#10b981';
-      } else {
-        els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
-        els.lmsBadge.style.color = '';
-        els.lmsBadge.style.borderColor = '';
-      }
+      els.lmsBadge.style.display = 'none';
     }
     if (els.bottomTag) els.bottomTag.textContent = `${String(state.currentChapter + 1).padStart(2, '0')} / ${COURSE_CHAPTERS.length}`;
     if (els.drawerCompleted) els.drawerCompleted.textContent = `${visitedCount}/${COURSE_CHAPTERS.length}`;
@@ -222,7 +219,7 @@
 
     const drawerTitleEl = document.querySelector('.drawer-title');
     if (drawerTitleEl) {
-      drawerTitleEl.textContent = `All ${COURSE_CHAPTERS.length} Chapters`;
+      drawerTitleEl.textContent = `All ${COURSE_CHAPTERS.length} Topics`;
     }
     const statBoxes = document.querySelectorAll('.drawer-stats .stat-box');
     if (statBoxes && statBoxes.length >= 3) {
@@ -430,27 +427,22 @@
     `;
   }
 
-  function renderStats(stats) {
-    if (!stats || !stats.length) return '';
-    return `
-      <div class="stat-grid">
-        ${stats.map(st => `
-          <div class="stat-tile">
-            <div class="stat-tile-val">${escapeHtml(st.value || '')}</div>
-            <div class="stat-tile-lbl">${escapeHtml(st.label || '')}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
+  function isFacilitatorInsightCallout(callout) {
+    if (!callout || !callout.text) return false;
+    const plain = String(callout.text).replace(/<[^>]*>/g, '').trim();
+    return /^facilitator\s+insights?\s*:/i.test(plain);
+  }
+
+  function renderCallout(callout) {
+    if (!callout || !callout.text || isFacilitatorInsightCallout(callout)) return '';
+    return `<div class="callout ${callout.type || ''}">${callout.text}</div>`;
   }
 
   function renderBlock(block) {
     const audioHtml = renderAudioBar(block.audioUrl, block.audioTitle);
 
     if (block.type === 'section_hero') {
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <div class="section-hero-card">
           ${block.tag ? `<div class="section-hero-eyebrow">${escapeHtml(block.tag)}</div>` : ''}
@@ -506,24 +498,6 @@
       `;
     }
 
-    if (block.type === 'image_gallery') {
-      const images = Array.isArray(block.images) ? block.images : [];
-      if (!images.length) return '';
-      return `
-        <section class="ppt-image-gallery" aria-label="${escapeHtml(block.tag || 'Slide visuals')}">
-          ${block.tag ? `<span class="card-tag">${escapeHtml(block.tag)}</span>` : ''}
-          <div class="ppt-image-gallery-grid">
-            ${images.map((image, index) => `
-              <figure class="ppt-image-gallery-item" key="${index}">
-                <img src="${escapeHtml(image.src || '')}" alt="${escapeHtml(image.alt || '')}" loading="lazy" />
-                ${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ''}
-              </figure>
-            `).join('')}
-          </div>
-        </section>
-      `;
-    }
-
     if (block.type === 'think') {
       return `
         <section class="card">
@@ -543,9 +517,7 @@
       const imageHtml = block.imageSrc
         ? `<div class="card-hero-image-wrap"><img src="${escapeHtml(block.imageSrc)}" alt="" class="card-hero-image" loading="lazy" /></div>`
         : '';
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <section class="card">
           ${block.tag ? `<span class="card-tag">${block.tag}</span>` : ''}
@@ -567,7 +539,7 @@
           <h2>${block.heading || block.title || ''}</h2>
           ${block.body || ''}
           ${renderTable({ headers: block.headers, rows: block.rows })}
-          ${block.callout ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>` : ''}
+          ${renderCallout(block.callout)}
         </section>
       `;
     }
@@ -576,9 +548,7 @@
       const imageHtml = block.imageSrc
         ? `<div class="card-hero-image-wrap"><img src="${escapeHtml(block.imageSrc)}" alt="" class="card-hero-image" loading="lazy" /></div>`
         : '';
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <section class="card">
           ${block.tag ? `<span class="card-tag">${block.tag}</span>` : ''}
@@ -599,13 +569,10 @@
       const bulletsHtml = block.bullets
         ? `<ul class="rich-list ${block.listTone || ''}">${block.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`
         : '';
-      const statsHtml = block.stats ? renderStats(block.stats) : '';
       const boxesHtml = block.boxes ? renderBoxes(block.boxes, block.boxGridCols) : '';
       const collapsiblesHtml = block.collapsibles ? renderCollapsibles(block.collapsibles) : '';
       const tableHtml = block.table ? renderTable(block.table) : '';
-      const calloutHtml = block.callout
-        ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>`
-        : '';
+      const calloutHtml = renderCallout(block.callout);
       return `
         <section class="card">
           ${block.tag ? `<span class="card-tag">${block.tag}</span>` : ''}
@@ -613,7 +580,6 @@
           <h2>${block.heading}</h2>
           ${imageHtml}
           ${block.body || ''}
-          ${statsHtml}
           ${bulletsHtml}
           ${boxesHtml}
           ${collapsiblesHtml}
@@ -631,7 +597,7 @@
           <h2>${block.heading || block.title || 'Key Metrics & Data'}</h2>
           ${block.body || ''}
           ${renderStats(block.stats || block.items)}
-          ${block.callout ? `<div class="callout ${block.callout.type || ''}">${block.callout.text}</div>` : ''}
+          ${renderCallout(block.callout)}
         </section>
       `;
     }
@@ -698,26 +664,26 @@
           ${audioHtml}
           <h2 style="margin:0 0 8px;font-size:17px;color:var(--hdfc-navy);">${escapeHtml(title)}</h2>
           ${qList.map((q, qi) => {
-            const key = `${block.id}_q${qi}`;
-            const chosen = state.answers[key];
-            const answered = chosen !== undefined;
-            return `
+        const key = `${block.id}_q${qi}`;
+        const chosen = state.answers[key];
+        const answered = chosen !== undefined;
+        return `
               <div class="q-block">
                 <div class="q-text">${escapeHtml(q.q || q.question || '')}</div>
                 <div class="opt-list">
                   ${(q.options || []).map((opt, oi) => {
-                    let cls = 'opt-btn';
-                    if (answered) {
-                      if (oi === q.correct) cls += ' correct';
-                      else if (oi === chosen) cls += ' wrong';
-                    }
-                    return `<button type="button" class="${cls}" data-qid="${block.id}" data-qi="${qi}" data-oi="${oi}">${escapeHtml(opt)}</button>`;
-                  }).join('')}
+          let cls = 'opt-btn';
+          if (answered) {
+            if (oi === q.correct) cls += ' correct';
+            else if (oi === chosen) cls += ' wrong';
+          }
+          return `<button type="button" class="${cls}" data-qid="${block.id}" data-qi="${qi}" data-oi="${oi}">${escapeHtml(opt)}</button>`;
+        }).join('')}
                 </div>
                 ${answered ? `<div class="q-feedback ${chosen === q.correct ? 'ok' : 'err'}">${chosen === q.correct ? '✓ Correct! ' : '✕ Review: '}${escapeHtml(q.explanation || '')}</div>` : ''}
               </div>
             `;
-          }).join('')}
+      }).join('')}
         </section>
       `;
     }
@@ -791,14 +757,12 @@
         const chosen = state.answers[key];
         const answered = chosen !== undefined;
         const isCorrect = chosen === d.valid;
-        const trueLabel = block.trueLabel || (block.id && block.id.includes('kyc') ? '✓ Valid Address OVD' : '✓ Valid / Best Practice');
-        const falseLabel = block.falseLabel || (block.id && block.id.includes('kyc') ? '✕ Not Address OVD' : '✕ Risk / Non-Compliant');
         return `
               <div class="sorter-item">
                 <div class="sorter-doc">${d.name}</div>
                 <div class="sorter-btns">
-                  <button type="button" class="sort-choice ${answered && chosen === true ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="true">${trueLabel}</button>
-                  <button type="button" class="sort-choice ${answered && chosen === false ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="false">${falseLabel}</button>
+                  <button type="button" class="sort-choice ${answered && chosen === true ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="true">✓ Valid Address OVD</button>
+                  <button type="button" class="sort-choice ${answered && chosen === false ? (isCorrect ? 'selected-ok' : 'selected-err') : ''}" data-sid="${block.id}" data-di="${di}" data-val="false">✕ Not Address OVD</button>
                 </div>
                 ${answered ? `<div class="q-feedback ${isCorrect ? 'ok' : 'err'}">${isCorrect ? '✓ Spot on! ' : '✕ Note: '}${d.note}</div>` : ''}
               </div>
@@ -855,9 +819,8 @@
     return '';
   }
 
-  function renderChapter(preserveScroll = false) {
+  function renderChapter() {
     try {
-      const savedScrollY = (preserveScroll && typeof window !== 'undefined') ? (window.scrollY || window.pageYOffset || 0) : 0;
       // Pause any currently playing audio before rendering
       document.querySelectorAll('audio').forEach(a => {
         try { if (!a.paused) a.pause(); } catch (e) { }
@@ -888,7 +851,7 @@
           const audioHtml = renderAudioBar(uBlock.audioUrl, uBlock.audioTitle);
           els.main.innerHTML = `
             <div class="chapter-hero" style="margin-bottom:12px;">
-              <span class="hero-kicker">CHAPTER ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
+              <span class="hero-kicker">TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
               <h1 class="hero-title">${escapeHtml(ch.title || displayText)}</h1>
             </div>
             <div class="url-fullpage-redirect" onclick="openExternalLink(event, '${safeTarget}')">
@@ -923,7 +886,7 @@
           const firstBlock = ch.blocks && ch.blocks[0];
           const isFirstSectionHero = firstBlock && (firstBlock.type === 'section_hero' || (firstBlock.heading && firstBlock.heading.trim().toLowerCase() === (ch.title || '').trim().toLowerCase()));
 
-          let heroKicker = `CHAPTER ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}`;
+          let heroKicker = `TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}`;
           if (firstBlock && firstBlock.tag) {
             heroKicker = `${heroKicker} · ${escapeHtml(firstBlock.tag)}`;
           }
@@ -931,7 +894,7 @@
           let heroSub = ch.subtitle || (firstBlock && firstBlock.body ? firstBlock.body : '');
           let heroCalloutHtml = '';
           if (isFirstSectionHero && firstBlock.callout) {
-            heroCalloutHtml = `<div class="callout ${firstBlock.callout.type || ''}">${firstBlock.callout.text}</div>`;
+            heroCalloutHtml = renderCallout(firstBlock.callout);
           }
 
           const renderedBlocksHtml = (ch.blocks || []).slice(isFirstSectionHero ? 1 : 0).map(b => {
@@ -945,22 +908,17 @@
 
           els.main.innerHTML = `
             <div class="chapter-hero">
-              <span class="hero-kicker">${heroKicker}</span>
+              <span class="hero-kicker">TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
               <h1 class="hero-title">${ch.title || ''}</h1>
-              ${heroSub ? `<p class="hero-desc">${heroSub}</p>` : ''}
-              ${heroCalloutHtml}
+              <p class="hero-desc">${ch.subtitle || ''}</p>
             </div>
-            ${renderedBlocksHtml}
+            ${blocksHtml}
           `;
         }
         bindDynamicEvents();
       }
       try {
-        if (preserveScroll) {
-          window.scrollTo({ top: savedScrollY, behavior: 'instant' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (scrollErr) { }
     } catch (e) {
       console.error('Fatal renderChapter error:', e);
@@ -984,49 +942,17 @@
       });
     });
 
-    // MCQ - In-place DOM update without full page re-render
+    // MCQ
     els.main.querySelectorAll('.opt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const qid = btn.dataset.qid;
-        const qi = Number(btn.dataset.qi);
-        const oi = Number(btn.dataset.oi);
-        const key = `${qid}_q${qi}`;
-        state.answers[key] = oi;
+        const key = `${btn.dataset.qid}_q${btn.dataset.qi}`;
+        state.answers[key] = Number(btn.dataset.oi);
         persist();
-
-        // Update in-place without rebuilding the DOM
-        const qBlock = btn.closest('.q-block');
-        if (qBlock) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === qid) : null;
-          let qObj = null;
-          if (block) {
-            if (Array.isArray(block.questions)) qObj = block.questions[qi];
-            else if (qi === 0 && block.options) qObj = { options: block.options, correct: block.correct, explanation: block.explanation };
-          }
-          const correctIdx = qObj ? qObj.correct : undefined;
-          const explanation = qObj ? (qObj.explanation || '') : '';
-
-          qBlock.querySelectorAll('.opt-btn').forEach(b => {
-            const bOi = Number(b.dataset.oi);
-            b.classList.remove('correct', 'wrong');
-            if (bOi === correctIdx) b.classList.add('correct');
-            else if (bOi === oi) b.classList.add('wrong');
-          });
-
-          let fb = qBlock.querySelector('.q-feedback');
-          if (!fb) {
-            fb = document.createElement('div');
-            qBlock.appendChild(fb);
-          }
-          const isCorrect = (oi === correctIdx);
-          fb.className = `q-feedback ${isCorrect ? 'ok' : 'err'}`;
-          fb.innerHTML = `${isCorrect ? '✓ Correct! ' : '✕ Review: '}${escapeHtml(explanation)}`;
-        }
+        renderChapter();
       });
     });
 
-    // Blanks - In-place DOM update without full page re-render
+    // Blanks
     els.main.querySelectorAll('.blank-input').forEach(sel => {
       sel.addEventListener('change', () => {
         state.answers[`${sel.dataset.bid}_b${sel.dataset.bi}`] = sel.value;
@@ -1035,43 +961,13 @@
     });
     els.main.querySelectorAll('.check-blanks-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const bid = btn.dataset.bid;
-        state.answers[`${bid}_checked`] = true;
+        state.answers[`${btn.dataset.bid}_checked`] = true;
         persist();
-
-        const card = btn.closest('.quiz-card');
-        if (card) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === bid) : null;
-          const items = (block && block.items) ? block.items : [];
-
-          card.querySelectorAll('.blank-row').forEach((row, bi) => {
-            const sel = row.querySelector('.blank-input');
-            const item = items[bi];
-            if (sel && item) {
-              const val = (sel.value || '').trim().toLowerCase();
-              const isOk = val === (item.answer || '').trim().toLowerCase();
-              sel.classList.remove('ok', 'err');
-              sel.classList.add(isOk ? 'ok' : 'err');
-
-              let fb = row.querySelector('.q-feedback');
-              if (!isOk) {
-                if (!fb) {
-                  fb = document.createElement('div');
-                  row.appendChild(fb);
-                }
-                fb.className = 'q-feedback err';
-                fb.innerHTML = `Correct answer: <strong>${escapeHtml(item.answer)}</strong>`;
-              } else if (fb) {
-                fb.remove();
-              }
-            }
-          });
-        }
+        renderChapter();
       });
     });
 
-    // Match - In-place DOM update without full page re-render
+    // Match
     els.main.querySelectorAll('.match-select').forEach(sel => {
       sel.addEventListener('change', () => {
         state.answers[`${sel.dataset.mid}_m${sel.dataset.pi}`] = sel.value;
@@ -1080,73 +976,18 @@
     });
     els.main.querySelectorAll('.check-match-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const mid = btn.dataset.mid;
-        state.answers[`${mid}_checked`] = true;
+        state.answers[`${btn.dataset.mid}_checked`] = true;
         persist();
-
-        const card = btn.closest('.quiz-card');
-        if (card) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === mid) : null;
-          const pairs = (block && block.pairs) ? block.pairs : [];
-
-          card.querySelectorAll('.match-row').forEach((row, pi) => {
-            const sel = row.querySelector('.match-select');
-            const pair = pairs[pi];
-            if (sel && pair) {
-              const isOk = (sel.value === pair.answer);
-              sel.classList.remove('ok', 'err');
-              sel.classList.add(isOk ? 'ok' : 'err');
-
-              let fb = row.querySelector('.q-feedback');
-              if (!isOk) {
-                if (!fb) {
-                  fb = document.createElement('div');
-                  row.appendChild(fb);
-                }
-                fb.className = 'q-feedback err';
-                fb.innerHTML = `Best match: <strong>${escapeHtml(pair.answer)}</strong>`;
-              } else if (fb) {
-                fb.remove();
-              }
-            }
-          });
-        }
+        renderChapter();
       });
     });
 
-    // KYC Sorter - In-place DOM update without full page re-render
+    // KYC Sorter
     els.main.querySelectorAll('.sort-choice').forEach(btn => {
       btn.addEventListener('click', () => {
-        const sid = btn.dataset.sid;
-        const di = Number(btn.dataset.di);
-        const val = (btn.dataset.val === 'true');
-        state.answers[`${sid}_s${di}`] = val;
+        state.answers[`${btn.dataset.sid}_s${btn.dataset.di}`] = (btn.dataset.val === 'true');
         persist();
-
-        const item = btn.closest('.sorter-item');
-        if (item) {
-          const ch = COURSE_CHAPTERS[state.currentChapter];
-          const block = (ch && ch.blocks) ? ch.blocks.find(b => b.id === sid) : null;
-          const doc = (block && block.docs) ? block.docs[di] : null;
-          const isCorrect = doc ? (val === doc.valid) : false;
-
-          item.querySelectorAll('.sort-choice').forEach(b => {
-            b.classList.remove('selected-ok', 'selected-err');
-            const bVal = (b.dataset.val === 'true');
-            if (bVal === val) {
-              b.classList.add(isCorrect ? 'selected-ok' : 'selected-err');
-            }
-          });
-
-          let fb = item.querySelector('.q-feedback');
-          if (!fb) {
-            fb = document.createElement('div');
-            item.appendChild(fb);
-          }
-          fb.className = `q-feedback ${isCorrect ? 'ok' : 'err'}`;
-          fb.textContent = `${isCorrect ? '✓ Spot on! ' : '✕ Note: '}${doc ? doc.note : ''}`;
-        }
+        renderChapter();
       });
     });
 
@@ -1289,7 +1130,7 @@
           score: pct
         }, '*');
       }
-    } catch(e) {}
+    } catch (e) { }
 
     showCompletionBanner(pct);
     closeDrawer();

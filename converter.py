@@ -7,6 +7,9 @@ import shutil
 import urllib.parse
 import re
 import html
+import tempfile
+import subprocess
+import hashlib
 import pptx
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
@@ -45,16 +48,80 @@ def get_asset_binary(asset_filename):
 
 VIDEO_EXTENSIONS = ('.mp4', '.webm', '.ogg', '.mov', '.m4v', '.avi', '.ogv')
 
+
+def pptx_media_prefix(pptx_path):
+    digest = hashlib.sha256()
+    with open(pptx_path, "rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:10]
+
+
+def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
+    """Render every PPT slide as a 16:9 PNG to preserve the original slide visually."""
+    slide_image_map = {}
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if not soffice:
+        print("Full-slide rendering unavailable: LibreOffice/soffice was not found")
+        return slide_image_map
+
+    os.makedirs(dest_dir, exist_ok=True)
+    deck_id = deck_id or pptx_media_prefix(pptx_path)
+    render_dir = tempfile.mkdtemp(prefix="pptx_render_")
+    try:
+        result = subprocess.run(
+            [soffice, "--headless", "--convert-to", "pdf", "--outdir", render_dir, pptx_path],
+            capture_output=True,
+            text=True,
+            timeout=180
+        )
+        if result.returncode != 0:
+            print(f"Full-slide PDF render failed: {result.stderr[-500:]}")
+            return slide_image_map
+
+        pdf_path = next((os.path.join(render_dir, name) for name in os.listdir(render_dir)
+                         if name.lower().endswith(".pdf")), None)
+        if not pdf_path:
+            print("Full-slide PDF render failed: PDF output not found")
+            return slide_image_map
+
+        try:
+            import fitz
+        except Exception as exc:
+            print(f"Full-slide PNG render unavailable: {exc}")
+            return slide_image_map
+
+        document = fitz.open(pdf_path)
+        for slide_index in range(document.page_count):
+            page = document.load_page(slide_index)
+            matrix = fitz.Matrix(1.5, 1.5)
+            pixmap = page.get_pixmap(matrix=matrix, alpha=False)
+            filename = f"slide_{deck_id}_{slide_index + 1}.png"
+            target = os.path.join(dest_dir, filename)
+            pixmap.save(target)
+            slide_image_map[slide_index] = f"media/{filename}"
+        document.close()
+        print(f"Rendered {len(slide_image_map)} complete PPT slides as PNG images")
+    except Exception as exc:
+        print(f"Full-slide rendering exception: {exc}")
+    finally:
+        shutil.rmtree(render_dir, ignore_errors=True)
+
+    return slide_image_map
+
 def extract_all_media_from_pptx(pptx_path, output_dir=None):
     video_map = {}
     slide_image_map = {}
     slide_all_images_map = {}
+    full_slide_image_map = {}
     shape_image_map = {}
     all_media = []
+    deck_id = pptx_media_prefix(pptx_path)
 
     pub_media = os.path.join(TEMPLATE_DIR, "..", "media")
     dest_dir = os.path.join(output_dir, "media") if output_dir else pub_media
     os.makedirs(dest_dir, exist_ok=True)
+    full_slide_image_map = render_full_slide_images(pptx_path, dest_dir, deck_id)
 
     try:
         with zipfile.ZipFile(pptx_path, "r") as z:
@@ -64,11 +131,12 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                     bname = os.path.basename(name)
                     if not bname:
                         continue
-                    target_file = os.path.join(dest_dir, bname)
+                    media_name = f"{deck_id}_{bname}"
+                    target_file = os.path.join(dest_dir, media_name)
                     with open(target_file, "wb") as f:
                         f.write(z.read(name))
-                    if bname not in all_media:
-                        all_media.append(bname)
+                    if media_name not in all_media:
+                        all_media.append(media_name)
     except Exception as e:
         print(f"Note on media zip extraction: {e}")
 
@@ -82,6 +150,10 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                     yield from iter_shapes(shape.shapes)
 
         for s_idx, slide in enumerate(prs.slides):
+            if s_idx in full_slide_image_map:
+                filename = os.path.basename(full_slide_image_map[s_idx])
+                if filename not in all_media:
+                    all_media.append(filename)
             slide_image_map[s_idx] = []
             slide_all_images_map[s_idx] = []
             shape_image_map[s_idx] = {}
@@ -91,7 +163,8 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                         rel_id = s._element.xpath('.//a:blip/@r:embed')[0]
                         rel = slide.part.rels[rel_id]
                         bname = os.path.basename(rel.target_ref)
-                        image_src = f"media/{bname}"
+                        media_name = f"{deck_id}_{bname}"
+                        image_src = f"media/{media_name}"
                         shape_name = s.name or f"Slide {s_idx + 1} image"
                         shape_image_map[s_idx][shape_name] = image_src
                         slide_all_images_map[s_idx].append({"src": image_src, "alt": shape_name})
@@ -112,7 +185,7 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                             t_ref = getattr(rel, 'target_ref', '')
                             if any(t_ref.lower().endswith(ext) for ext in VIDEO_EXTENSIONS):
                                 bname = os.path.basename(t_ref)
-                                video_map[s_idx] = f"media/{bname}"
+                                video_map[s_idx] = f"media/{deck_id}_{bname}"
                                 break
                     except Exception:
                         pass
@@ -124,7 +197,7 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                     ctype = getattr(rel, "content_type", "")
                     if any(pname.lower().endswith(ext) for ext in VIDEO_EXTENSIONS) or "video" in ctype.lower():
                         bname = os.path.basename(pname)
-                        video_map[s_idx] = f"media/{bname}"
+                        video_map[s_idx] = f"media/{deck_id}_{bname}"
                         break
 
             # Check rels
@@ -134,7 +207,7 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                     rtype = getattr(rel, "reltype", "")
                     if any(t_ref.lower().endswith(ext) for ext in VIDEO_EXTENSIONS) or "video" in rtype.lower():
                         bname = os.path.basename(t_ref)
-                        video_map[s_idx] = f"media/{bname}"
+                        video_map[s_idx] = f"media/{deck_id}_{bname}"
                         break
 
     except Exception as e:
@@ -144,6 +217,7 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
         "video_map": video_map,
         "slide_image_map": slide_image_map,
         "slide_all_images_map": slide_all_images_map,
+        "full_slide_image_map": full_slide_image_map,
         "shape_image_map": shape_image_map,
         "all_media": all_media
     }
@@ -910,6 +984,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 notes = cleaned_n
 
         slide_imgs = media_info["slide_image_map"].get(idx, [])
+        full_slide_img = media_info.get("full_slide_image_map", {}).get(idx)
         primary_img = slide_imgs[0] if slide_imgs else None
 
         # 1. Collect all text-bearing shapes on this slide with positional data
@@ -1032,7 +1107,15 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
         ]
 
         def append_slide_image_gallery():
-            if gallery_images:
+            # Prefer the complete rendered PPT slide image. This preserves exact layout,
+            # text, icons, colors, and any visual content that individual picture extraction misses.
+            if full_slide_img:
+                current_ch['blocks'].append({
+                    'type': 'image',
+                    'src': full_slide_img,
+                    'alt': f'PowerPoint slide {idx + 1}'
+                })
+            elif gallery_images:
                 current_ch['blocks'].append({
                     'type': 'image_gallery',
                     'tag': f'Slide {idx+1} visuals',
@@ -1047,8 +1130,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 'heading': slide_title,
                 'body': slide_sub
             }
-            if notes:
-                hero_card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:320]}'}
             current_ch['blocks'].append(hero_card)
             append_slide_image_gallery()
             continue
@@ -1207,8 +1288,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 }
                 if takeaway_shape:
                     card['callout'] = {'type': 'tip', 'text': f"<strong>Key Takeaway:</strong> {takeaway_shape['text'].replace('Key takeaway:', '').strip()}"}
-                elif notes:
-                    card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
                 current_ch['blocks'].append(card)
                 append_slide_image_gallery()
                 continue
@@ -1255,8 +1334,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 'boxes': paired_boxes,
                 'boxGridCols': 2 if len(paired_boxes) in [2, 4] else 3
             }
-            if notes:
-                card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
             current_ch['blocks'].append(card)
             append_slide_image_gallery()
             continue
@@ -1310,8 +1387,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 if footers:
                     flow_steps = " ➔ ".join([f['text'].strip() for f in footers if f.get('text')])
                     card['callout'] = {'type': 'tip', 'text': f'<strong>Core Flow:</strong> {flow_steps}'}
-                elif notes:
-                    card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
                 current_ch['blocks'].append(card)
                 append_slide_image_gallery()
                 continue
@@ -1354,8 +1429,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 'boxes': boxes,
                 'boxGridCols': 2 if len(boxes) == 2 else (3 if len(boxes) == 3 else 4)
             }
-            if notes:
-                card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:280]}'}
             current_ch['blocks'].append(card)
             append_slide_image_gallery()
             continue
@@ -1377,8 +1450,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
             'body': f'<p>{body_text}</p>' if body_text else (f'<p>{all_bullets[0]}</p>' if all_bullets else ''),
             'bullets': [f'<strong>{b}</strong>' if len(b) < 60 else b for b in (all_bullets[1:] if not body_text and all_bullets else all_bullets[:8])] if all_bullets else None
         }
-        if notes:
-            card['callout'] = {'type': 'tip', 'text': f'<strong>Facilitator Insight:</strong> {notes[:320]}'}
         current_ch['blocks'].append(card)
         append_slide_image_gallery()
 
@@ -1623,10 +1694,31 @@ Return strictly valid JSON conforming exactly to this structure:
 
     return course_data
 
+
+def _is_facilitator_insight_callout(callout):
+    if not isinstance(callout, dict):
+        return False
+    text = re.sub(r'<[^>]+>', '', str(callout.get('text', ''))).strip()
+    return bool(re.match(r'^facilitator\s+insights?\s*:', text, re.I))
+
+
+def strip_facilitator_insight_callouts(course_data):
+    """Remove Facilitator Insight callout boxes from all chapters/blocks."""
+    if not isinstance(course_data, dict):
+        return course_data
+    for ch in course_data.get("chapters", []):
+        for block in ch.get("blocks", []):
+            if isinstance(block, dict) and _is_facilitator_insight_callout(block.get("callout")):
+                block.pop("callout", None)
+    return course_data
+
+
 def generate_standalone_html(course_data):
     """
     Bundles HTML, CSS, JS, and CourseData into one self-contained portable HTML file.
     """
+    import copy
+    course_data = strip_facilitator_insight_callouts(copy.deepcopy(course_data))
     css_content = load_template_file("css/style.css")
     scorm2004_js = load_template_file("js/scorm2004.js")
     app_js = load_template_file("js/app.js")
@@ -1634,7 +1726,7 @@ def generate_standalone_html(course_data):
     chapters_json = json.dumps(chapters, indent=2)
     clean_title = re.sub(r'[^a-zA-Z0-9_]', '_', course_data.get('title') or 'Course')[:30]
     storage_key = f"scorm_{clean_title}"
-    brand_pill = (course_data.get('title') or 'COURSE').split()[0].upper()
+    brand_pill = "NIIT"
 
     shell_html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1666,8 +1758,7 @@ def generate_standalone_html(course_data):
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
       <div class="sub-bar">
-        <span id="stepIndicator" class="step-label">Chapter 1 of {len(course_data['chapters'])}</span>
-        <span id="lmsBadge" class="lms-status">Offline &amp; SCORM Ready</span>
+        <span id="stepIndicator" class="step-label">Topic 1 of {len(course_data['chapters'])}</span>
       </div>
     </header>
 
@@ -1677,14 +1768,14 @@ def generate_standalone_html(course_data):
       <div class="drawer-header">
         <div>
           <div class="drawer-kicker">CURRICULUM</div>
-          <div class="drawer-title">All {len(course_data['chapters'])} Chapters</div>
+          <div class="drawer-title">All {len(course_data['chapters'])} Topics</div>
         </div>
         <button id="closeDrawerBtn" class="icon-btn dark" aria-label="Close Menu">✕</button>
       </div>
       <div class="drawer-stats">
         <div class="stat-box">
           <span class="stat-val" id="drawerCompleted">0/{len(course_data['chapters'])}</span>
-          <span class="stat-lbl">Chapters</span>
+          <span class="stat-lbl">Topics</span>
         </div>
         <div class="stat-box">
           <span class="stat-val" id="drawerScore">0%</span>
@@ -1740,7 +1831,7 @@ def build_scorm2004_zip(course_data, zip_path, media_dir=None):
     Includes all assets and embedded video files.
     """
     import copy
-    course_data = copy.deepcopy(course_data)
+    course_data = strip_facilitator_insight_callouts(copy.deepcopy(course_data))
 
     # 1. Extract embedded Base64 Data URLs to real media files in zip
     data_url_pattern = re.compile(r'data:image/([a-zA-Z0-9+]+);base64,([A-Za-z0-9+/=]+)')
@@ -1771,8 +1862,7 @@ def build_scorm2004_zip(course_data, zip_path, media_dir=None):
     app_js = load_template_file("js/app.js")
     clean_title = re.sub(r'[^a-zA-Z0-9_]', '_', course_data.get('title') or 'Course')[:30]
     storage_key = f"scorm_{clean_title}"
-    is_hdfc = "hdfc" in course_data.get('title', '').lower()
-    brand_pill = "HDFC ACADEMY" if is_hdfc else "ACADEMY"
+    brand_pill = "NIIT"
 
     course_data_js = f"""var COURSE_CHAPTERS = {json.dumps(course_data.get('chapters', []), indent=2)};
 window.COURSE_CHAPTERS = COURSE_CHAPTERS;
@@ -1821,8 +1911,7 @@ window.COURSE_STORAGE_KEY = "{storage_key}";
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
       <div class="sub-bar">
-        <span id="stepIndicator" class="step-label">Chapter 1 of {num_chapters}</span>
-        <span id="lmsBadge" class="lms-status">SCORM 2004 Ready</span>
+        <span id="stepIndicator" class="step-label">Topic 1 of {num_chapters}</span>
       </div>
     </header>
 
@@ -1832,14 +1921,14 @@ window.COURSE_STORAGE_KEY = "{storage_key}";
       <div class="drawer-header">
         <div>
           <div class="drawer-kicker">CURRICULUM</div>
-          <div class="drawer-title">All {num_chapters} Chapters</div>
+          <div class="drawer-title">All {num_chapters} Topics</div>
         </div>
         <button id="closeDrawerBtn" class="icon-btn dark" aria-label="Close Menu">✕</button>
       </div>
       <div class="drawer-stats">
         <div class="stat-box">
           <span class="stat-val" id="drawerCompleted">0/{num_chapters}</span>
-          <span class="stat-lbl">Chapters</span>
+          <span class="stat-lbl">Topics</span>
         </div>
         <div class="stat-box">
           <span class="stat-val" id="drawerScore">0%</span>
@@ -2201,12 +2290,12 @@ def ingest_scorm_zip(zip_path, output_dir=None):
                     ]
                 })
 
-        course_data = {
+        course_data = strip_facilitator_insight_callouts({
             "title": title,
             "subtitle": "Interactive SCORM 2004 Course",
             "chapters": chapters,
             "assets": extracted_media
-        }
+        })
 
         # Generate Standalone HTML
         html_path = os.path.join(output_dir, f"{clean_base}.html")
