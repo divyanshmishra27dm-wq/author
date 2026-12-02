@@ -137,8 +137,10 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
     full_slide_image_map = render_full_slide_images(pptx_path, dest_dir, deck_id)
 
     try:
+        import xml.etree.ElementTree as ET
         with zipfile.ZipFile(pptx_path, "r") as z:
-            for name in z.namelist():
+            namelist = set(z.namelist())
+            for name in namelist:
                 lower_name = name.lower()
                 if "ppt/media/" in lower_name or "media/" in lower_name:
                     bname = os.path.basename(name)
@@ -150,6 +152,32 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                         f.write(z.read(name))
                     if media_name not in all_media:
                         all_media.append(media_name)
+
+            # Directly map embedded slide videos from PresentationML XML (immune to python-pptx version quirks)
+            if "ppt/presentation.xml" in namelist and "ppt/_rels/presentation.xml.rels" in namelist:
+                pres_xml = ET.fromstring(z.read("ppt/presentation.xml"))
+                pres_rels = ET.fromstring(z.read("ppt/_rels/presentation.xml.rels"))
+                rid_to_target = {
+                    rel.attrib.get("Id", ""): rel.attrib.get("Target", "")
+                    for rel in pres_rels
+                }
+                ns = {
+                    "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
+                    "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+                }
+                for idx, sld_id in enumerate(pres_xml.findall(".//p:sldIdLst/p:sldId", ns)):
+                    rid = sld_id.attrib.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id", "")
+                    target = rid_to_target.get(rid, "")
+                    slide_file = os.path.basename(target)
+                    rels_path = f"ppt/slides/_rels/{slide_file}.rels"
+                    if rels_path in namelist:
+                        s_rels = ET.fromstring(z.read(rels_path))
+                        for sr in s_rels:
+                            t_ref = sr.attrib.get("Target", "")
+                            if any(t_ref.lower().endswith(ext) for ext in VIDEO_EXTENSIONS):
+                                bname = os.path.basename(t_ref)
+                                video_map[idx] = f"media/{deck_id}_{bname}"
+                                break
     except Exception as e:
         print(f"Note on media zip extraction: {e}")
 
@@ -159,8 +187,11 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
         def iter_shapes(shapes):
             for shape in shapes:
                 yield shape
-                if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.GROUP:
-                    yield from iter_shapes(shape.shapes)
+                try:
+                    if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.GROUP:
+                        yield from iter_shapes(shape.shapes)
+                except Exception:
+                    pass
 
         for s_idx, slide in enumerate(prs.slides):
             if s_idx in full_slide_image_map:
@@ -171,7 +202,11 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
             slide_all_images_map[s_idx] = []
             shape_image_map[s_idx] = {}
             for s in iter_shapes(slide.shapes):
-                if s.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PICTURE:
+                try:
+                    st = getattr(s, 'shape_type', None)
+                except Exception:
+                    st = None
+                if st == pptx.enum.shapes.MSO_SHAPE_TYPE.PICTURE:
                     try:
                         rel_id = s._element.xpath('.//a:blip/@r:embed')[0]
                         rel = slide.part.rels[rel_id]
@@ -191,7 +226,7 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                     except Exception:
                         pass
                 # Check for media shapes (MSO_SHAPE_TYPE.MEDIA == 16)
-                elif getattr(s, 'shape_type', None) == 16 or getattr(s, 'shape_type', None) == getattr(pptx.enum.shapes.MSO_SHAPE_TYPE, 'MEDIA', 16):
+                elif st == 16 or st == getattr(pptx.enum.shapes.MSO_SHAPE_TYPE, 'MEDIA', 16):
                     try:
                         s_xml = s._element.xml
                         for r_id, rel in slide.part.rels.items():

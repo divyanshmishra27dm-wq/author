@@ -14,6 +14,14 @@ echo "Starting FastAPI backend on internal port 8000..."
 python3 server.py &
 BACKEND_PID=$!
 
+# Wait briefly for FastAPI to bind port 8000 before starting Nginx
+for i in $(seq 1 20); do
+  if curl -sf http://127.0.0.1:8000/api/health >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.5
+done
+
 # Start Nginx in foreground to serve frontend and proxy API
 echo "Starting Nginx on external port ${EXTERNAL_PORT}..."
 nginx -g "daemon off;" &
