@@ -1263,7 +1263,6 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                     'Zero-defect compliance standards and quality verification.'
                 ]
             })
-            append_slide_image_gallery()
             continue
 
         # 6. Intelligent Visual Layout & Information Hierarchy Engine

@@ -6,10 +6,11 @@ import json
 import re
 import time
 import urllib.parse
-from fastapi import FastAPI, UploadFile, File
+import mimetypes
+from fastapi import FastAPI, UploadFile, File, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from converter import convert_pptx_to_b2b, generate_standalone_html, build_scorm2004_zip, ingest_scorm_zip
 
 app = FastAPI(title="B2B PPTX to Rich Mobile SCORM Converter")
@@ -58,8 +59,52 @@ MEDIA_HEADERS = {
     "Cache-Control": "public, max-age=86400",
 }
 
+def _serve_file_with_range(request: Request, file_path: str):
+    file_size = os.path.getsize(file_path)
+    media_type, _ = mimetypes.guess_type(file_path)
+    if not media_type:
+        media_type = "application/octet-stream"
+
+    range_header = request.headers.get("range")
+    if range_header:
+        match = re.match(r"bytes=(\d*)-(\d*)", range_header.strip())
+        if match:
+            start_str, end_str = match.groups()
+            start = int(start_str) if start_str else 0
+            end = int(end_str) if end_str else file_size - 1
+            if start >= file_size:
+                return Response(
+                    status_code=416,
+                    headers={**MEDIA_HEADERS, "Content-Range": f"bytes */{file_size}"},
+                )
+            end = min(end, file_size - 1)
+            chunk_size = end - start + 1
+            headers = {
+                **MEDIA_HEADERS,
+                "Content-Range": f"bytes {start}-{end}/{file_size}",
+                "Content-Length": str(chunk_size),
+            }
+            if request.method == "HEAD":
+                return Response(status_code=206, headers=headers, media_type=media_type)
+
+            def iter_range():
+                with open(file_path, "rb") as f:
+                    f.seek(start)
+                    remaining = chunk_size
+                    while remaining > 0:
+                        data = f.read(min(1024 * 256, remaining))
+                        if not data:
+                            break
+                        remaining -= len(data)
+                        yield data
+
+            return StreamingResponse(iter_range(), status_code=206, headers=headers, media_type=media_type)
+
+    return FileResponse(file_path, headers=MEDIA_HEADERS, media_type=media_type)
+
+
 @app.api_route("/media/{media_path:path}", methods=["GET", "HEAD"])
-async def serve_media_file(media_path: str):
+async def serve_media_file(request: Request, media_path: str):
     raw = urllib.parse.unquote_plus(media_path).lstrip("/")
     clean_target = re.sub(r'^(media|slides)/+', '', raw)
     
@@ -79,7 +124,7 @@ async def serve_media_file(media_path: str):
         for d in search_dirs:
             p = os.path.join(d, target)
             if os.path.isfile(p):
-                return FileResponse(p, headers=MEDIA_HEADERS)
+                return _serve_file_with_range(request, p)
 
     # 2. Normalized matching (matches space vs underscore differences and case-insensitivity)
     norm = re.sub(r'[\s_\-]+', '_', clean_target).lower()
@@ -87,23 +132,23 @@ async def serve_media_file(media_path: str):
         try:
             for f in os.listdir(d):
                 if re.sub(r'[\s_\-]+', '_', f).lower() == norm:
-                    return FileResponse(os.path.join(d, f), headers=MEDIA_HEADERS)
+                    return _serve_file_with_range(request, os.path.join(d, f))
         except Exception:
             pass
 
     return PlainTextResponse("Media Not Found", status_code=404)
 
 @app.api_route("/slides/{slide_path:path}", methods=["GET", "HEAD"])
-async def serve_slide_file(slide_path: str):
-    return await serve_media_file(slide_path)
+async def serve_slide_file(request: Request, slide_path: str):
+    return await serve_media_file(request, slide_path)
 
 @app.api_route("/scorm_player/media/{media_path:path}", methods=["GET", "HEAD"])
-async def serve_scorm_player_media(media_path: str):
-    return await serve_media_file(media_path)
+async def serve_scorm_player_media(request: Request, media_path: str):
+    return await serve_media_file(request, media_path)
 
 @app.api_route("/scorm_player/slides/{slide_path:path}", methods=["GET", "HEAD"])
-async def serve_scorm_player_slides(slide_path: str):
-    return await serve_media_file(slide_path)
+async def serve_scorm_player_slides(request: Request, slide_path: str):
+    return await serve_media_file(request, slide_path)
 
 @app.get("/api/health")
 def health():
