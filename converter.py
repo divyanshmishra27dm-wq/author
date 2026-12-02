@@ -112,11 +112,6 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
     render_dir = tempfile.mkdtemp(prefix="pptx_render_")
     profile_dir = tempfile.mkdtemp(prefix="lo_profile_")
     try:
-        mem_limit_mb = _get_container_memory_limit_mb()
-        if os.getenv("FORCE_FULL_SLIDE_RENDER") != "1" and mem_limit_mb is not None and mem_limit_mb <= 768:
-            print(f"Skipping full-slide LibreOffice render on {mem_limit_mb:.0f} MB container to prevent OOM (videos/images/text still extracted)")
-            return slide_image_map
-
         render_input = pptx_path
         pptx_size_mb = os.path.getsize(pptx_path) / (1024 * 1024)
         if pptx_size_mb > 8:
@@ -127,7 +122,11 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
                 render_input = pptx_path
 
         effective_mb = os.path.getsize(render_input) / (1024 * 1024)
-        if mem_limit_mb is not None and mem_limit_mb <= 1024 and effective_mb > 12:
+        mem_limit_mb = _get_container_memory_limit_mb()
+        if mem_limit_mb is not None and (
+            (mem_limit_mb <= 600 and effective_mb > 5) or
+            (mem_limit_mb <= 1024 and effective_mb > 12)
+        ):
             print(f"Skipping full-slide LibreOffice render ({effective_mb:.1f} MB deck on {mem_limit_mb:.0f} MB host) to avoid OOM")
             return slide_image_map
 
