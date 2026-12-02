@@ -68,12 +68,24 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
     os.makedirs(dest_dir, exist_ok=True)
     deck_id = deck_id or pptx_media_prefix(pptx_path)
     render_dir = tempfile.mkdtemp(prefix="pptx_render_")
+    profile_dir = tempfile.mkdtemp(prefix="lo_profile_")
     try:
         result = subprocess.run(
-            [soffice, "--headless", "--convert-to", "pdf", "--outdir", render_dir, pptx_path],
+            [
+                soffice,
+                "--headless",
+                "--norestore",
+                "--nofirststartwizard",
+                f"-env:UserInstallation=file://{profile_dir}",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                render_dir,
+                pptx_path,
+            ],
             capture_output=True,
             text=True,
-            timeout=180
+            timeout=45
         )
         if result.returncode != 0:
             print(f"Full-slide PDF render failed: {result.stderr[-500:]}")
@@ -106,6 +118,7 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
         print(f"Full-slide rendering exception: {exc}")
     finally:
         shutil.rmtree(render_dir, ignore_errors=True)
+        shutil.rmtree(profile_dir, ignore_errors=True)
 
     return slide_image_map
 

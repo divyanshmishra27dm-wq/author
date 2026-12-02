@@ -212,7 +212,7 @@ export function App() {
     }
   };
 
-  const loadCourses = async () => {
+  const loadCourses = async (preferredPreviewUrl?: string, preferredFilename?: string) => {
     try {
       let res: Response;
       try {
@@ -224,12 +224,14 @@ export function App() {
         const data = await res.json();
         if (data.success && Array.isArray(data.courses) && data.courses.length > 0) {
           setAvailableCourses(data.courses);
+          const targetPreview = preferredPreviewUrl ?? currentPreviewUrl;
+          const targetFilename = preferredFilename ?? uploadedCourse?.filename;
           const existing = data.courses.find((c: AvailableCourse) =>
-            (currentPreviewUrl && (c.preview_url === currentPreviewUrl || currentPreviewUrl.includes(encodeURIComponent(c.name)))) ||
-            (uploadedCourse && c.name === uploadedCourse.filename)
+            (targetPreview && (c.preview_url === targetPreview || targetPreview.includes(encodeURIComponent(c.name)))) ||
+            (targetFilename && c.name === targetFilename)
           );
           const active = existing || data.courses[0];
-          if (!currentPreviewUrl || !existing) {
+          if (!targetPreview || !existing) {
             const safeUrl = sanitizeUrl(active.preview_url);
             setCurrentPreviewUrl(safeUrl);
             setUploadedCourse({
@@ -241,7 +243,7 @@ export function App() {
               scormZipUrl: active.scorm_zip_url
             });
             fetchCourseData(active.name);
-          } else {
+          } else if (!preferredPreviewUrl) {
             fetchCourseData(existing.name);
           }
         }
@@ -293,8 +295,10 @@ export function App() {
         localStorage.setItem('last_uploaded_course', JSON.stringify(safeInfo));
         localStorage.setItem('last_preview_url', cleanUrl);
       } catch (e) { }
+      await loadCourses(cleanUrl, safeInfo.filename);
+    } else {
+      await loadCourses();
     }
-    await loadCourses();
     setShowUploadModal(false);
     setActiveTab('preview');
   };
