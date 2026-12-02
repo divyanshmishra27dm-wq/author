@@ -76,6 +76,9 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
                 "--headless",
                 "--norestore",
                 "--nofirststartwizard",
+                "--nodefault",
+                "--nolockcheck",
+                "--nologo",
                 f"-env:UserInstallation=file://{profile_dir}",
                 "--convert-to",
                 "pdf",
@@ -104,15 +107,18 @@ def render_full_slide_images(pptx_path, dest_dir, deck_id=None):
             return slide_image_map
 
         document = fitz.open(pdf_path)
-        for slide_index in range(document.page_count):
-            page = document.load_page(slide_index)
-            matrix = fitz.Matrix(1.5, 1.5)
-            pixmap = page.get_pixmap(matrix=matrix, alpha=False)
-            filename = f"slide_{deck_id}_{slide_index + 1}.png"
-            target = os.path.join(dest_dir, filename)
-            pixmap.save(target)
-            slide_image_map[slide_index] = f"media/{filename}"
-        document.close()
+        try:
+            matrix = fitz.Matrix(1.25, 1.25)
+            for slide_index in range(document.page_count):
+                page = document.load_page(slide_index)
+                pixmap = page.get_pixmap(matrix=matrix, alpha=False)
+                filename = f"slide_{deck_id}_{slide_index + 1}.png"
+                target = os.path.join(dest_dir, filename)
+                pixmap.save(target)
+                pixmap = None
+                slide_image_map[slide_index] = f"media/{filename}"
+        finally:
+            document.close()
         print(f"Rendered {len(slide_image_map)} complete PPT slides as PNG images")
     except Exception as exc:
         print(f"Full-slide rendering exception: {exc}")

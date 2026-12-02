@@ -5,6 +5,8 @@ import base64
 import json
 import re
 import time
+import asyncio
+import gc
 import urllib.parse
 import mimetypes
 from fastapi import FastAPI, UploadFile, File, Request
@@ -548,21 +550,25 @@ async def upload_video_endpoint(file: UploadFile = File(...)):
 
 @app.post("/api/convert")
 async def convert_pptx_endpoint(file: UploadFile = File(...)):
-    # Save uploaded PPTX or SCORM ZIP to temporary file
+    # Save uploaded PPTX or SCORM ZIP to temporary file in chunks to avoid RAM spikes
     temp_dir = tempfile.mkdtemp(prefix="b2b_conv_")
     try:
-        temp_file_path = os.path.join(temp_dir, file.filename)
+        safe_filename = os.path.basename(file.filename or "presentation.pptx")
+        temp_file_path = os.path.join(temp_dir, safe_filename)
         with open(temp_file_path, "wb") as f:
-            content = await file.read()
-            f.write(content)
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                f.write(chunk)
 
-        is_zip = file.filename.lower().endswith(".zip")
+        is_zip = safe_filename.lower().endswith(".zip")
         if is_zip:
-            result = ingest_scorm_zip(temp_file_path, output_dir=temp_dir)
-            base_name = result.get("course_name") or result.get("filename") or os.path.splitext(file.filename)[0]
+            result = await asyncio.to_thread(ingest_scorm_zip, temp_file_path, output_dir=temp_dir)
+            base_name = result.get("course_name") or result.get("filename") or os.path.splitext(safe_filename)[0]
         else:
-            result = convert_pptx_to_b2b(temp_file_path, output_dir=temp_dir)
-            base_name = os.path.splitext(file.filename)[0]
+            result = await asyncio.to_thread(convert_pptx_to_b2b, temp_file_path, output_dir=temp_dir)
+            base_name = os.path.splitext(safe_filename)[0]
 
         clean_base = re.sub(r'[^a-zA-Z0-9_\- ]', '_', base_name).strip() or "Uploaded_Course"
 
@@ -672,6 +678,7 @@ async def convert_pptx_endpoint(file: UploadFile = File(...)):
         return JSONResponse(status_code=500, content={"success": False, "error": str(conv_err)})
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
+        gc.collect()
 
 @app.post("/api/upload_scorm")
 async def upload_scorm_endpoint(file: UploadFile = File(...)):

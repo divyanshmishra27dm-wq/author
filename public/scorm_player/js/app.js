@@ -292,18 +292,17 @@
     const cleanUrl = escapeHtml(String(audioUrl).trim());
     return `
       <div class="card-speaker-corner">
-        <button type="button" class="card-audio-speaker-btn" data-audio-src="${cleanUrl}" data-title="${escapeHtml(label)}" title="${escapeHtml(label)} (Tap to Play/Pause)" aria-label="Play audio narration">
+        <button type="button" class="card-audio-speaker-btn" data-audio-src="${cleanUrl}" data-title="${escapeHtml(label)}" title="${escapeHtml(label)} (Tap to Play/Stop)" aria-label="Play audio narration">
           <svg class="speaker-svg speaker-idle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
           <svg class="speaker-svg speaker-playing" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <rect x="6" y="5" width="4" height="14" rx="1"></rect>
-            <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
           </svg>
         </button>
-        <audio class="card-hidden-audio" preload="none" src="${cleanUrl}"></audio>
+        <audio class="card-hidden-audio" preload="auto" src="${cleanUrl}"></audio>
       </div>
     `;
   }
@@ -819,37 +818,220 @@
     return '';
   }
 
-  function renderChapter() {
-    try {
-      // Pause any currently playing audio before rendering
+  let lastAutoplayedChapter = -1;
+  let pendingAutoplayCleanup = null;
+  let activeSlideEl = null;
+  let scrollAudioTimer = null;
+  let suppressScrollAudioUntil = 0;
+
+  function getActiveSlideElement() {
+    if (!els.main) return null;
+    const slides = Array.from(els.main.children).filter(el => !el.classList.contains('chapter-hero'));
+    if (!slides.length) return null;
+
+    const topBar = document.querySelector('.top-bar');
+    const bottomNav = document.querySelector('.bottom-nav');
+    const topBound = topBar ? topBar.getBoundingClientRect().bottom : 0;
+    const bottomBound = bottomNav ? bottomNav.getBoundingClientRect().top : window.innerHeight;
+    const viewCenter = topBound + Math.max(1, bottomBound - topBound) * 0.5;
+
+    let bestSlide = null;
+    let bestVisible = 0;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < slides.length; i++) {
+      const rect = slides[i].getBoundingClientRect();
+      const visTop = Math.max(rect.top, topBound);
+      const visBot = Math.min(rect.bottom, bottomBound);
+      const visH = Math.max(0, visBot - visTop);
+        if (visH <= 24) continue;
+
+        const slideCenter = (visTop + visBot) * 0.5;
+        const dist = Math.abs(slideCenter - viewCenter);
+
+        if (visH > bestVisible + 8 || (Math.abs(visH - bestVisible) <= 8 && dist < bestDist)) {
+          bestVisible = visH;
+          bestSlide = slides[i];
+          bestDist = dist;
+        }
+      }
+      return bestSlide;
+    }
+
+    function activateSlideAudio(slideEl) {
+      if (!slideEl) return;
+      const btn = slideEl.querySelector('.card-audio-speaker-btn');
+      const corner = btn ? btn.closest('.card-speaker-corner') : null;
+      const audio = corner ? corner.querySelector('audio') : null;
+      if (btn && audio) {
+        playCardAudio(btn, audio, { isAutoplay: true });
+      }
+    }
+
+    function handleSlideScrollCheck() {
+      if (Date.now() < suppressScrollAudioUntil) return;
+      const nextSlide = getActiveSlideElement();
+      if (nextSlide === activeSlideEl) return;
+      activeSlideEl = nextSlide;
+      stopAllAudio();
+      activateSlideAudio(activeSlideEl);
+    }
+
+    function scheduleSlideScrollCheck() {
+      if (scrollAudioTimer) clearTimeout(scrollAudioTimer);
+      scrollAudioTimer = setTimeout(handleSlideScrollCheck, 80);
+    }
+
+    window.addEventListener('scroll', scheduleSlideScrollCheck, { passive: true });
+    document.addEventListener('scroll', scheduleSlideScrollCheck, { passive: true, capture: true });
+    window.addEventListener('resize', scheduleSlideScrollCheck, { passive: true });
+
+    function ensureGlobalAudioStopBtn() {
+      let stopBtn = document.getElementById('globalAudioStopBtn');
+      if (stopBtn) return stopBtn;
+      const subBar = document.querySelector('.sub-bar');
+      if (!subBar) return null;
+      stopBtn = document.createElement('button');
+      stopBtn.id = 'globalAudioStopBtn';
+      stopBtn.type = 'button';
+      stopBtn.className = 'audio-stop-pill hidden';
+      stopBtn.setAttribute('aria-label', 'Stop playing audio');
+      stopBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg><span>Stop Audio</span>';
+      stopBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        stopAllAudio();
+      });
+      subBar.appendChild(stopBtn);
+      return stopBtn;
+    }
+
+    function setGlobalStopVisible(visible) {
+      const stopBtn = ensureGlobalAudioStopBtn();
+      if (!stopBtn) return;
+      stopBtn.classList.toggle('hidden', !visible);
+    }
+
+    function clearPendingAutoplay() {
+      if (typeof pendingAutoplayCleanup === 'function') {
+        pendingAutoplayCleanup();
+        pendingAutoplayCleanup = null;
+      }
+    }
+
+    function resetSpeakerBtn(btn) {
+      if (!btn) return;
+      btn.classList.remove('is-playing');
+      btn.setAttribute('title', (btn.getAttribute('data-title') || 'Audio Narration') + ' (Tap to Play/Stop)');
+      btn.setAttribute('aria-label', 'Play audio narration');
+    }
+
+    function stopAllAudio() {
+      clearPendingAutoplay();
       document.querySelectorAll('audio').forEach(a => {
-        try { if (!a.paused) a.pause(); } catch (e) { }
+        try {
+          if (!a.paused) a.pause();
+          a.currentTime = 0;
+        } catch (e) { }
+      });
+      document.querySelectorAll('.card-audio-speaker-btn.is-playing').forEach(resetSpeakerBtn);
+      setGlobalStopVisible(false);
+    }
+
+    function playCardAudio(btn, audio, options) {
+      if (!btn || !audio) return;
+      const isAutoplay = !!(options && options.isAutoplay);
+      clearPendingAutoplay();
+
+      document.querySelectorAll('audio').forEach(a => {
+        if (a !== audio) {
+          try {
+            if (!a.paused) a.pause();
+            a.currentTime = 0;
+          } catch (e) { }
+        }
+      });
+      document.querySelectorAll('.card-audio-speaker-btn.is-playing').forEach(b => {
+        if (b !== btn) resetSpeakerBtn(b);
       });
 
-      if (state.currentChapter < 0) state.currentChapter = 0;
-      if (state.currentChapter >= COURSE_CHAPTERS.length) state.currentChapter = Math.max(0, COURSE_CHAPTERS.length - 1);
-      const ch = COURSE_CHAPTERS[state.currentChapter];
-      if (!ch) return;
+      const syncStoppedUi = () => {
+        resetSpeakerBtn(btn);
+        const anyPlaying = Array.from(document.querySelectorAll('audio')).some(a => !a.paused);
+        setGlobalStopVisible(anyPlaying);
+      };
 
-      const blocksHtml = (ch.blocks || []).map(b => {
-        try {
-          return renderBlock(b);
-        } catch (bErr) {
-          console.warn('Block render error:', b, bErr);
-          return `<section class="card"><h2>${escapeHtml(b.heading || b.title || 'Topic Card')}</h2>${b.body || ''}</section>`;
-        }
-      }).join('');
+      audio.onended = () => {
+        audio.currentTime = 0;
+        syncStoppedUi();
+      };
+      audio.onpause = syncStoppedUi;
 
-      const isPureUrlSlide = ch.blocks && ch.blocks.length === 1 && ch.blocks[0].type === 'url_redirect';
-      if (els.main) {
-        if (isPureUrlSlide) {
-          const uBlock = ch.blocks[0];
-          const targetUrl = uBlock.url || '#';
-          const displayText = uBlock.urlText || uBlock.heading || ch.title || targetUrl;
-          const safeTarget = escapeHtml(targetUrl);
-          const safeText = escapeHtml(displayText);
-          const audioHtml = renderAudioBar(uBlock.audioUrl, uBlock.audioTitle);
-          els.main.innerHTML = `
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(() => {
+          btn.classList.add('is-playing');
+          btn.setAttribute('title', 'Playing Narration (Tap to Stop)');
+          btn.setAttribute('aria-label', 'Stop audio narration');
+          setGlobalStopVisible(true);
+        }).catch(err => {
+          resetSpeakerBtn(btn);
+          setGlobalStopVisible(false);
+          if (isAutoplay && err && err.name === 'NotAllowedError') {
+            const targetChapter = state.currentChapter;
+            const resumeOnGesture = (ev) => {
+              if (ev && ev.target && ev.target.closest && (ev.target.closest('.card-audio-speaker-btn') || ev.target.closest('#globalAudioStopBtn'))) {
+                clearPendingAutoplay();
+                return;
+              }
+              clearPendingAutoplay();
+              if (state.currentChapter === targetChapter && document.body.contains(audio)) {
+                playCardAudio(btn, audio, { isAutoplay: false });
+              }
+            };
+            document.addEventListener('pointerdown', resumeOnGesture, { once: true });
+            document.addEventListener('keydown', resumeOnGesture, { once: true });
+            pendingAutoplayCleanup = () => {
+              document.removeEventListener('pointerdown', resumeOnGesture);
+              document.removeEventListener('keydown', resumeOnGesture);
+            };
+          } else {
+            console.warn('Audio playback error:', err);
+          }
+        });
+      }
+    }
+
+    function renderChapter() {
+      try {
+        // Stop any currently playing audio before rendering
+        stopAllAudio();
+
+        if (state.currentChapter < 0) state.currentChapter = 0;
+        if (state.currentChapter >= COURSE_CHAPTERS.length) state.currentChapter = Math.max(0, COURSE_CHAPTERS.length - 1);
+        const isNewChapter = state.currentChapter !== lastAutoplayedChapter;
+        const ch = COURSE_CHAPTERS[state.currentChapter];
+        if (!ch) return;
+
+        const blocksHtml = (ch.blocks || []).map(b => {
+          try {
+            return renderBlock(b);
+          } catch (bErr) {
+            console.warn('Block render error:', b, bErr);
+            return `<section class="card"><h2>${escapeHtml(b.heading || b.title || 'Topic Card')}</h2>${b.body || ''}</section>`;
+          }
+        }).join('');
+
+        const isPureUrlSlide = ch.blocks && ch.blocks.length === 1 && ch.blocks[0].type === 'url_redirect';
+        if (els.main) {
+          if (isPureUrlSlide) {
+            const uBlock = ch.blocks[0];
+            const targetUrl = uBlock.url || '#';
+            const displayText = uBlock.urlText || uBlock.heading || ch.title || targetUrl;
+            const safeTarget = escapeHtml(targetUrl);
+            const safeText = escapeHtml(displayText);
+            const audioHtml = renderAudioBar(uBlock.audioUrl, uBlock.audioTitle);
+            els.main.innerHTML = `
             <div class="chapter-hero" style="margin-bottom:12px;">
               <span class="hero-kicker">TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
               <h1 class="hero-title">${escapeHtml(ch.title || displayText)}</h1>
@@ -880,33 +1062,33 @@
               </div>
             </div>
           `;
-        } else {
-          // If the first block of the chapter is a section_hero that matches the chapter title,
-          // render the unified chapter hero with its subtitle and callout to prevent duplicate stacked banners
-          const firstBlock = ch.blocks && ch.blocks[0];
-          const isFirstSectionHero = firstBlock && (firstBlock.type === 'section_hero' || (firstBlock.heading && firstBlock.heading.trim().toLowerCase() === (ch.title || '').trim().toLowerCase()));
+          } else {
+            // If the first block of the chapter is a section_hero that matches the chapter title,
+            // render the unified chapter hero with its subtitle and callout to prevent duplicate stacked banners
+            const firstBlock = ch.blocks && ch.blocks[0];
+            const isFirstSectionHero = firstBlock && (firstBlock.type === 'section_hero' || (firstBlock.heading && firstBlock.heading.trim().toLowerCase() === (ch.title || '').trim().toLowerCase()));
 
-          let heroKicker = `TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}`;
-          if (firstBlock && firstBlock.tag) {
-            heroKicker = `${heroKicker} · ${escapeHtml(firstBlock.tag)}`;
-          }
-
-          let heroSub = ch.subtitle || (firstBlock && firstBlock.body ? firstBlock.body : '');
-          let heroCalloutHtml = '';
-          if (isFirstSectionHero && firstBlock.callout) {
-            heroCalloutHtml = renderCallout(firstBlock.callout);
-          }
-
-          const renderedBlocksHtml = (ch.blocks || []).slice(isFirstSectionHero ? 1 : 0).map(b => {
-            try {
-              return renderBlock(b);
-            } catch (bErr) {
-              console.warn('Block render error:', b, bErr);
-              return `<section class="card"><h2>${escapeHtml(b.heading || b.title || 'Topic Card')}</h2>${b.body || ''}</section>`;
+            let heroKicker = `TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}`;
+            if (firstBlock && firstBlock.tag) {
+              heroKicker = `${heroKicker} · ${escapeHtml(firstBlock.tag)}`;
             }
-          }).join('');
 
-          els.main.innerHTML = `
+            let heroSub = ch.subtitle || (firstBlock && firstBlock.body ? firstBlock.body : '');
+            let heroCalloutHtml = '';
+            if (isFirstSectionHero && firstBlock.callout) {
+              heroCalloutHtml = renderCallout(firstBlock.callout);
+            }
+
+            const renderedBlocksHtml = (ch.blocks || []).slice(isFirstSectionHero ? 1 : 0).map(b => {
+              try {
+                return renderBlock(b);
+              } catch (bErr) {
+                console.warn('Block render error:', b, bErr);
+                return `<section class="card"><h2>${escapeHtml(b.heading || b.title || 'Topic Card')}</h2>${b.body || ''}</section>`;
+              }
+            }).join('');
+
+            els.main.innerHTML = `
             <div class="chapter-hero">
               <span class="hero-kicker">TOPIC ${state.currentChapter + 1} OF ${COURSE_CHAPTERS.length} · ${ch.num || (state.currentChapter + 1)}</span>
               <h1 class="hero-title">${ch.title || ''}</h1>
@@ -914,249 +1096,232 @@
             </div>
             ${blocksHtml}
           `;
+          }
+          bindDynamicEvents();
+          if (isNewChapter) {
+            lastAutoplayedChapter = state.currentChapter;
+            suppressScrollAudioUntil = Date.now() + 450;
+            const slides = Array.from(els.main.children).filter(el => !el.classList.contains('chapter-hero'));
+            activeSlideEl = slides.length ? slides[0] : null;
+            activateSlideAudio(activeSlideEl);
+          } else {
+            activeSlideEl = getActiveSlideElement();
+          }
         }
-        bindDynamicEvents();
+        if (isNewChapter) {
+          try {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } catch (scrollErr) { }
+        }
+      } catch (e) {
+        console.error('Fatal renderChapter error:', e);
+        if (els.main) {
+          els.main.innerHTML = `<section class="card"><h2>${escapeHtml(document.title || 'Course')}</h2><p>Course content loaded.</p></section>`;
+        }
       }
+    }
+
+    function bindDynamicEvents() {
+      // Video Embed Preview Loader
+      els.main.querySelectorAll('.video-load-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vidId = btn.dataset.vidId;
+          const input = document.getElementById(`input_${vidId}`);
+          const stage = document.getElementById(`stage_${vidId}`);
+          const url = input.value.trim();
+          state.videoPreviews[vidId] = url;
+          stage.innerHTML = renderVideoStage(url);
+          persist();
+        });
+      });
+
+      // MCQ
+      els.main.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = `${btn.dataset.qid}_q${btn.dataset.qi}`;
+          state.answers[key] = Number(btn.dataset.oi);
+          persist();
+          renderChapter();
+        });
+      });
+
+      // Blanks
+      els.main.querySelectorAll('.blank-input').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.answers[`${sel.dataset.bid}_b${sel.dataset.bi}`] = sel.value;
+          persist();
+        });
+      });
+      els.main.querySelectorAll('.check-blanks-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.answers[`${btn.dataset.bid}_checked`] = true;
+          persist();
+          renderChapter();
+        });
+      });
+
+      // Match
+      els.main.querySelectorAll('.match-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.answers[`${sel.dataset.mid}_m${sel.dataset.pi}`] = sel.value;
+          persist();
+        });
+      });
+      els.main.querySelectorAll('.check-match-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.answers[`${btn.dataset.mid}_checked`] = true;
+          persist();
+          renderChapter();
+        });
+      });
+
+      // KYC Sorter
+      els.main.querySelectorAll('.sort-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.answers[`${btn.dataset.sid}_s${btn.dataset.di}`] = (btn.dataset.val === 'true');
+          persist();
+          renderChapter();
+        });
+      });
+
+      // 3D Flip Cards
+      els.main.querySelectorAll('.flip-card-container').forEach(card => {
+        card.addEventListener('click', () => {
+          card.classList.toggle('flipped');
+        });
+      });
+
+      // Card Audio Top-Right Speaker Buttons
+      els.main.querySelectorAll('.card-audio-speaker-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const corner = btn.closest('.card-speaker-corner');
+          const audio = corner ? corner.querySelector('audio') : null;
+          if (!audio) return;
+
+          if (audio.paused) {
+            playCardAudio(btn, audio, { isAutoplay: false });
+          } else {
+            stopAllAudio();
+          }
+        });
+      });
+
+      // Action Commitment Save
+      const notesEl = document.getElementById('actionNotes');
+      const saveBtn = document.getElementById('saveNotesBtn');
+      if (notesEl && saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          state.notes = notesEl.value;
+          state.completed = true;
+          persist();
+          saveBtn.textContent = 'Saved & Marked Completed in LMS ✓';
+        });
+      }
+    }
+
+    function goToChapter(idx) {
+      if (idx < 0 || idx >= COURSE_CHAPTERS.length) return;
+      state.currentChapter = idx;
+      persist();
+      renderChapter();
+    }
+
+    function openDrawer() {
+      els.drawer.classList.add('open');
+      els.drawer.setAttribute('aria-hidden', 'false');
+      els.backdrop.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      els.drawer.classList.remove('open');
+      els.drawer.setAttribute('aria-hidden', 'true');
+      els.backdrop.classList.add('hidden');
+    }
+
+    els.menuBtn.addEventListener('click', openDrawer);
+    els.quickIndexBtn.addEventListener('click', openDrawer);
+    els.closeDrawerBtn.addEventListener('click', closeDrawer);
+    els.backdrop.addEventListener('click', closeDrawer);
+
+    function showCompletionBanner(scorePct) {
+      let banner = document.getElementById('scormCompletionBanner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'scormCompletionBanner';
+        banner.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#064e3b;color:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.4);font-family:sans-serif;max-width:90%;text-align:center;transition:opacity 0.3s ease;';
+        document.body.appendChild(banner);
+      }
+      banner.innerHTML = '<span style="font-size:18px;color:#34d399;">✓</span><span>Module Completed (' + scorePct + '%) — SCORM 2004 Status: COMPLETED. Returning to Home...</span>';
+      banner.style.display = 'flex';
+      banner.style.opacity = '1';
+      setTimeout(() => {
+        if (banner) {
+          banner.style.opacity = '0';
+          setTimeout(() => { banner.style.display = 'none'; }, 300);
+        }
+      }, 3500);
+    }
+
+    function handleCompleteCourse() {
+      state.completed = true;
+      for (let i = 0; i < COURSE_CHAPTERS.length; i++) {
+        if (!state.visited.includes(i)) state.visited.push(i);
+      }
+      const { pct } = computeScore();
+      scormApi.saveState({
+        currentChapter: 0,
+        visited: state.visited,
+        answers: state.answers,
+        notes: state.notes,
+        videoPreviews: state.videoPreviews,
+        completed: true,
+        progressMeasure: 1.0,
+        scoreScaled: pct / 100
+      });
+      scormApi.setValue('cmi.completion_status', 'completed');
+      scormApi.setValue('cmi.success_status', pct >= 60 ? 'passed' : 'completed');
+      scormApi.setValue('cmi.progress_measure', '1.00');
+      scormApi.setValue('cmi.location', '0');
+      scormApi.commit();
+
       try {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } catch (scrollErr) { }
-    } catch (e) {
-      console.error('Fatal renderChapter error:', e);
-      if (els.main) {
-        els.main.innerHTML = `<section class="card"><h2>${escapeHtml(document.title || 'Course')}</h2><p>Course content loaded.</p></section>`;
-      }
-    }
-  }
-
-  function bindDynamicEvents() {
-    // Video Embed Preview Loader
-    els.main.querySelectorAll('.video-load-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const vidId = btn.dataset.vidId;
-        const input = document.getElementById(`input_${vidId}`);
-        const stage = document.getElementById(`stage_${vidId}`);
-        const url = input.value.trim();
-        state.videoPreviews[vidId] = url;
-        stage.innerHTML = renderVideoStage(url);
-        persist();
-      });
-    });
-
-    // MCQ
-    els.main.querySelectorAll('.opt-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = `${btn.dataset.qid}_q${btn.dataset.qi}`;
-        state.answers[key] = Number(btn.dataset.oi);
-        persist();
-        renderChapter();
-      });
-    });
-
-    // Blanks
-    els.main.querySelectorAll('.blank-input').forEach(sel => {
-      sel.addEventListener('change', () => {
-        state.answers[`${sel.dataset.bid}_b${sel.dataset.bi}`] = sel.value;
-        persist();
-      });
-    });
-    els.main.querySelectorAll('.check-blanks-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.answers[`${btn.dataset.bid}_checked`] = true;
-        persist();
-        renderChapter();
-      });
-    });
-
-    // Match
-    els.main.querySelectorAll('.match-select').forEach(sel => {
-      sel.addEventListener('change', () => {
-        state.answers[`${sel.dataset.mid}_m${sel.dataset.pi}`] = sel.value;
-        persist();
-      });
-    });
-    els.main.querySelectorAll('.check-match-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.answers[`${btn.dataset.mid}_checked`] = true;
-        persist();
-        renderChapter();
-      });
-    });
-
-    // KYC Sorter
-    els.main.querySelectorAll('.sort-choice').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.answers[`${btn.dataset.sid}_s${btn.dataset.di}`] = (btn.dataset.val === 'true');
-        persist();
-        renderChapter();
-      });
-    });
-
-    // 3D Flip Cards
-    els.main.querySelectorAll('.flip-card-container').forEach(card => {
-      card.addEventListener('click', () => {
-        card.classList.toggle('flipped');
-      });
-    });
-
-    // Card Audio Top-Right Speaker Buttons
-    els.main.querySelectorAll('.card-audio-speaker-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const corner = btn.closest('.card-speaker-corner');
-        const audio = corner ? corner.querySelector('audio') : null;
-        if (!audio) return;
-
-        if (audio.paused) {
-          // Pause all other audio playing across the course
-          document.querySelectorAll('audio').forEach(a => {
-            if (a !== audio && !a.paused) {
-              a.pause();
-              a.currentTime = 0;
-            }
-          });
-          document.querySelectorAll('.card-audio-speaker-btn.is-playing').forEach(b => {
-            b.classList.remove('is-playing');
-            b.setAttribute('title', b.getAttribute('data-title') || 'Play Voiceover');
-          });
-
-          audio.play().then(() => {
-            btn.classList.add('is-playing');
-            btn.setAttribute('title', 'Playing Narration (Tap to Pause)');
-          }).catch(err => {
-            console.warn('Audio playback error:', err);
-          });
-
-          audio.onended = () => {
-            btn.classList.remove('is-playing');
-            btn.setAttribute('title', btn.getAttribute('data-title') || 'Play Voiceover');
-          };
-          audio.onpause = () => {
-            btn.classList.remove('is-playing');
-            btn.setAttribute('title', btn.getAttribute('data-title') || 'Play Voiceover');
-          };
-        } else {
-          audio.pause();
-          btn.classList.remove('is-playing');
-          btn.setAttribute('title', btn.getAttribute('data-title') || 'Play Voiceover');
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'SCORM_COMPLETION',
+            status: 'completed',
+            successStatus: pct >= 60 ? 'passed' : 'completed',
+            score: pct
+          }, '*');
         }
-      });
+      } catch (e) { }
+
+      showCompletionBanner(pct);
+      closeDrawer();
+      goToChapter(0);
+    }
+
+    els.prevBtn.addEventListener('click', () => goToChapter(state.currentChapter - 1));
+    els.nextBtn.addEventListener('click', () => {
+      if (state.currentChapter < COURSE_CHAPTERS.length - 1) {
+        goToChapter(state.currentChapter + 1);
+      } else {
+        handleCompleteCourse();
+      }
     });
 
-    // Action Commitment Save
-    const notesEl = document.getElementById('actionNotes');
-    const saveBtn = document.getElementById('saveNotesBtn');
-    if (notesEl && saveBtn) {
-      saveBtn.addEventListener('click', () => {
-        state.notes = notesEl.value;
-        state.completed = true;
-        persist();
-        saveBtn.textContent = 'Saved & Marked Completed in LMS ✓';
-      });
-    }
-  }
+    els.finishCourseBtn.addEventListener('click', () => {
+      handleCompleteCourse();
+    });
 
-  function goToChapter(idx) {
-    if (idx < 0 || idx >= COURSE_CHAPTERS.length) return;
-    state.currentChapter = idx;
+    window.addEventListener('beforeunload', () => {
+      persist();
+    });
+
+    window.goToChapter = goToChapter;
+    window.COURSE_CHAPTERS = COURSE_CHAPTERS;
+
     persist();
     renderChapter();
-  }
-
-  function openDrawer() {
-    els.drawer.classList.add('open');
-    els.drawer.setAttribute('aria-hidden', 'false');
-    els.backdrop.classList.remove('hidden');
-  }
-
-  function closeDrawer() {
-    els.drawer.classList.remove('open');
-    els.drawer.setAttribute('aria-hidden', 'true');
-    els.backdrop.classList.add('hidden');
-  }
-
-  els.menuBtn.addEventListener('click', openDrawer);
-  els.quickIndexBtn.addEventListener('click', openDrawer);
-  els.closeDrawerBtn.addEventListener('click', closeDrawer);
-  els.backdrop.addEventListener('click', closeDrawer);
-
-  function showCompletionBanner(scorePct) {
-    let banner = document.getElementById('scormCompletionBanner');
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'scormCompletionBanner';
-      banner.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#064e3b;color:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.4);font-family:sans-serif;max-width:90%;text-align:center;transition:opacity 0.3s ease;';
-      document.body.appendChild(banner);
-    }
-    banner.innerHTML = '<span style="font-size:18px;color:#34d399;">✓</span><span>Module Completed (' + scorePct + '%) — SCORM 2004 Status: COMPLETED. Returning to Home...</span>';
-    banner.style.display = 'flex';
-    banner.style.opacity = '1';
-    setTimeout(() => {
-      if (banner) {
-        banner.style.opacity = '0';
-        setTimeout(() => { banner.style.display = 'none'; }, 300);
-      }
-    }, 3500);
-  }
-
-  function handleCompleteCourse() {
-    state.completed = true;
-    for (let i = 0; i < COURSE_CHAPTERS.length; i++) {
-      if (!state.visited.includes(i)) state.visited.push(i);
-    }
-    const { pct } = computeScore();
-    scormApi.saveState({
-      currentChapter: 0,
-      visited: state.visited,
-      answers: state.answers,
-      notes: state.notes,
-      videoPreviews: state.videoPreviews,
-      completed: true,
-      progressMeasure: 1.0,
-      scoreScaled: pct / 100
-    });
-    scormApi.setValue('cmi.completion_status', 'completed');
-    scormApi.setValue('cmi.success_status', pct >= 60 ? 'passed' : 'completed');
-    scormApi.setValue('cmi.progress_measure', '1.00');
-    scormApi.setValue('cmi.location', '0');
-    scormApi.commit();
-
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
-          type: 'SCORM_COMPLETION',
-          status: 'completed',
-          successStatus: pct >= 60 ? 'passed' : 'completed',
-          score: pct
-        }, '*');
-      }
-    } catch (e) { }
-
-    showCompletionBanner(pct);
-    closeDrawer();
-    goToChapter(0);
-  }
-
-  els.prevBtn.addEventListener('click', () => goToChapter(state.currentChapter - 1));
-  els.nextBtn.addEventListener('click', () => {
-    if (state.currentChapter < COURSE_CHAPTERS.length - 1) {
-      goToChapter(state.currentChapter + 1);
-    } else {
-      handleCompleteCourse();
-    }
-  });
-
-  els.finishCourseBtn.addEventListener('click', () => {
-    handleCompleteCourse();
-  });
-
-  window.addEventListener('beforeunload', () => {
-    persist();
-  });
-
-  window.goToChapter = goToChapter;
-  window.COURSE_CHAPTERS = COURSE_CHAPTERS;
-
-  persist();
-  renderChapter();
-})();
+  }) ();
