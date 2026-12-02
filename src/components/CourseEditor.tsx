@@ -5,8 +5,9 @@ import {
   List, Eye, Save, RefreshCw, Copy, BookOpen, Check,
   ChevronDown, ChevronUp, MessageSquare, ExternalLink, ShieldCheck,
   Volume2, Upload, Headphones, RotateCw, LayoutGrid, Image as ImageIcon,
-  X, CheckSquare, Undo2, RotateCcw
+  X, CheckSquare, Undo2, RotateCcw, Crop
 } from 'lucide-react';
+import { ImageEditorModal } from './ImageEditorModal';
 import {
   RichCourseData,
   CourseChapter,
@@ -21,13 +22,20 @@ import {
   FlashcardItemEntry
 } from '../types/course';
 import { getApiUrl, getAuthHeaders } from '../utils/apiConfig';
+import {
+  cacheOriginalImageBlob,
+  getCachedOriginalFile,
+  getOriginalImageSrc,
+  registerEditedImage
+} from '../utils/imageOriginalCache';
 
 interface SectionImageControlProps {
   imageSrc?: string;
+  originalImageSrc?: string;
   alt?: string;
   caption?: string;
-  onUpdateImage: (updates: { src?: string; imageSrc?: string; imageUrl?: string; alt?: string; caption?: string }) => void;
-  onUploadFile: (file: File) => void;
+  onUpdateImage: (updates: { src?: string; imageSrc?: string; imageUrl?: string; originalImageSrc?: string; alt?: string; caption?: string }) => void;
+  onUploadFile: (file: File, isEditedFromCurrent?: boolean) => void;
   isUploading?: boolean;
   title?: string;
 }
@@ -46,6 +54,7 @@ function getSafeDisplaySrc(src?: string): string {
 
 const SectionImageControl: React.FC<SectionImageControlProps> = ({
   imageSrc,
+  originalImageSrc,
   alt = '',
   caption = '',
   onUpdateImage,
@@ -55,8 +64,27 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
 }) => {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlVal, setUrlVal] = useState(imageSrc || '');
+  const [showImageEditor, setShowImageEditor] = useState(false);
 
   const hasImage = Boolean(imageSrc && String(imageSrc).trim().length > 0);
+  const resolvedOriginalSrc = hasImage ? getOriginalImageSrc(imageSrc, originalImageSrc) : null;
+
+  const handleRestoreOriginal = async () => {
+    if (!resolvedOriginalSrc) return;
+    if (resolvedOriginalSrc.startsWith('blob:')) {
+      const cachedFile = await getCachedOriginalFile(resolvedOriginalSrc);
+      if (cachedFile) {
+        onUploadFile(cachedFile, false);
+        return;
+      }
+    }
+    onUpdateImage({
+      src: resolvedOriginalSrc,
+      imageSrc: resolvedOriginalSrc,
+      imageUrl: resolvedOriginalSrc,
+      originalImageSrc: ''
+    });
+  };
 
   return (
     <div className={`rounded-xl border p-3.5 transition-all ${hasImage
@@ -190,12 +218,52 @@ const SectionImageControl: React.FC<SectionImageControlProps> = ({
 
             <button
               type="button"
+              disabled={isUploading}
+              onClick={() => setShowImageEditor(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-pink-700 hover:text-pink-800 px-2.5 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 border border-pink-200 transition-colors disabled:opacity-50"
+              title="Crop, rotate, flip, or adjust this image"
+            >
+              <Crop className="h-3.5 w-3.5" />
+              <span>Crop &amp; Rotate</span>
+            </button>
+
+            {resolvedOriginalSrc && (
+              <button
+                type="button"
+                disabled={isUploading}
+                onClick={handleRestoreOriginal}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors disabled:opacity-50"
+                title="Revert back to the original uncropped image"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+                <span>Restore Original</span>
+              </button>
+            )}
+
+            <button
+              type="button"
               onClick={() => setShowUrlInput(!showUrlInput)}
               className="text-xs text-slate-600 hover:text-slate-900 px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 transition-colors"
             >
               {showUrlInput ? 'Hide URL' : 'Edit URL / Path'}
             </button>
           </div>
+
+          <ImageEditorModal
+            isOpen={showImageEditor}
+            imageSrc={getSafeDisplaySrc(imageSrc)}
+            fileName={imageSrc}
+            originalImageSrc={resolvedOriginalSrc}
+            onRestoreOriginal={handleRestoreOriginal}
+            onClose={() => setShowImageEditor(false)}
+            onSave={(editedFile) => {
+              if (imageSrc) {
+                const rootOrig = resolvedOriginalSrc || imageSrc;
+                void cacheOriginalImageBlob(rootOrig, getSafeDisplaySrc(rootOrig));
+              }
+              onUploadFile(editedFile, true);
+            }}
+          />
 
           {showUrlInput && (
             <div className="pt-2 flex items-center gap-1.5">
@@ -1052,7 +1120,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
     }
   };
 
-  const handleUploadImageForBlock = async (bIdx: number, file: File) => {
+  const handleUploadImageForBlock = async (bIdx: number, file: File, isEditedFromCurrent = false) => {
     try {
       setUploadingImageBlockIdx(bIdx);
       const formData = new FormData();
@@ -1091,6 +1159,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
           alt: b.alt || file.name,
           caption: b.caption || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
         }));
+        updateBlock(bIdx, b => {
+          const prevSrc = b.imageSrc || b.src || b.imageUrl || '';
+          const rootOriginal = isEditedFromCurrent && prevSrc
+            ? registerEditedImage(prevSrc, uploadedUrl, b.originalImageSrc)
+            : '';
+          return {
+            ...b,
+            src: uploadedUrl,
+            imageSrc: uploadedUrl,
+            imageUrl: uploadedUrl,
+            originalImageSrc: rootOriginal || undefined,
+            alt: b.alt || file.name,
+            caption: b.caption || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
+          };
+        });
       } else {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1104,6 +1187,21 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
               alt: b.alt || file.name,
               caption: b.caption || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
             }));
+            updateBlock(bIdx, b => {
+              const prevSrc = b.imageSrc || b.src || b.imageUrl || '';
+              const rootOriginal = isEditedFromCurrent && prevSrc
+                ? registerEditedImage(prevSrc, dataUrl, b.originalImageSrc)
+                : '';
+              return {
+                ...b,
+                src: dataUrl,
+                imageSrc: dataUrl,
+                imageUrl: dataUrl,
+                originalImageSrc: rootOriginal || undefined,
+                alt: b.alt || file.name,
+                caption: b.caption || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
+              };
+            });
           }
         };
         reader.readAsDataURL(file);
@@ -2710,11 +2808,10 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                                     key={vidName}
                                     type="button"
                                     onClick={() => updateBlock(bIdx, b => ({ ...b, embedUrl: `media/${vidName}` }))}
-                                    className={`text-[10px] px-2 py-0.5 rounded font-mono transition-colors ${
-                                      block.embedUrl === `media/${vidName}` || block.embedUrl === vidName
-                                        ? 'bg-rose-600 text-white font-bold'
-                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                                    }`}
+                                    className={`text-[10px] px-2 py-0.5 rounded font-mono transition-colors ${block.embedUrl === `media/${vidName}` || block.embedUrl === vidName
+                                      ? 'bg-rose-600 text-white font-bold'
+                                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                                      }`}
                                   >
                                     {vidName}
                                   </button>
@@ -2725,11 +2822,10 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                          <label className={`cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
-                            uploadingVideoBlockIdx === bIdx
-                              ? 'bg-rose-100 text-rose-800 border border-rose-200 cursor-wait'
-                              : 'bg-gradient-to-r from-rose-600 to-pink-600 text-white hover:from-rose-500 hover:to-pink-500 shadow-md shadow-rose-500/20'
-                          }`}>
+                          <label className={`cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${uploadingVideoBlockIdx === bIdx
+                            ? 'bg-rose-100 text-rose-800 border border-rose-200 cursor-wait'
+                            : 'bg-gradient-to-r from-rose-600 to-pink-600 text-white hover:from-rose-500 hover:to-pink-500 shadow-md shadow-rose-500/20'
+                            }`}>
                             <Upload className="h-3.5 w-3.5" />
                             <span>{uploadingVideoBlockIdx === bIdx ? 'Uploading Video...' : 'Upload Video File'}</span>
                             <input
@@ -2978,8 +3074,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         imageSrc={block.imageSrc || block.src || block.imageUrl}
                         alt={block.alt}
                         caption={block.caption}
+                        originalImageSrc={block.originalImageSrc}
                         onUpdateImage={(upd) => updateBlock(bIdx, b => ({ ...b, ...upd }))}
-                        onUploadFile={(file) => handleUploadImageForBlock(bIdx, file)}
+                        onUploadFile={(file, isEdited) => handleUploadImageForBlock(bIdx, file, isEdited)}
                         isUploading={uploadingImageBlockIdx === bIdx}
                         title="Section Visual / Placed Image"
                       />
@@ -3348,8 +3445,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         imageSrc={block.imageSrc || block.src || block.imageUrl}
                         alt={block.alt}
                         caption={block.caption}
+                        originalImageSrc={block.originalImageSrc}
                         onUpdateImage={(upd) => updateBlock(bIdx, b => ({ ...b, ...upd }))}
-                        onUploadFile={(file) => handleUploadImageForBlock(bIdx, file)}
+                        onUploadFile={(file, isEdited) => handleUploadImageForBlock(bIdx, file, isEdited)}
                         isUploading={uploadingImageBlockIdx === bIdx}
                         title="Section Visual / Placed Image"
                       />
@@ -3474,8 +3572,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         imageSrc={block.imageSrc || block.src || block.imageUrl}
                         alt={block.alt}
                         caption={block.caption}
+                        originalImageSrc={block.originalImageSrc}
                         onUpdateImage={(upd) => updateBlock(bIdx, b => ({ ...b, ...upd }))}
-                        onUploadFile={(file) => handleUploadImageForBlock(bIdx, file)}
+                        onUploadFile={(file, isEdited) => handleUploadImageForBlock(bIdx, file, isEdited)}
                         isUploading={uploadingImageBlockIdx === bIdx}
                         title="Section Visual / Placed Image"
                       />
@@ -3717,8 +3816,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         imageSrc={block.imageSrc || block.src || block.imageUrl}
                         alt={block.alt}
                         caption={block.caption}
+                        originalImageSrc={block.originalImageSrc}
                         onUpdateImage={(upd) => updateBlock(bIdx, b => ({ ...b, ...upd }))}
-                        onUploadFile={(file) => handleUploadImageForBlock(bIdx, file)}
+                        onUploadFile={(file, isEdited) => handleUploadImageForBlock(bIdx, file, isEdited)}
                         isUploading={uploadingImageBlockIdx === bIdx}
                         title="Section Visual / Placed Image"
                       />
@@ -3783,8 +3883,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         imageSrc={block.imageSrc || block.src || block.imageUrl}
                         alt={block.alt}
                         caption={block.caption}
+                        originalImageSrc={block.originalImageSrc}
                         onUpdateImage={(upd) => updateBlock(bIdx, b => ({ ...b, ...upd }))}
-                        onUploadFile={(file) => handleUploadImageForBlock(bIdx, file)}
+                        onUploadFile={(file, isEdited) => handleUploadImageForBlock(bIdx, file, isEdited)}
                         isUploading={uploadingImageBlockIdx === bIdx}
                         title="Section Visual / Placed Image"
                       />
@@ -4081,8 +4182,9 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                         imageSrc={block.src || block.imageSrc || block.imageUrl}
                         alt={block.alt}
                         caption={block.caption}
+                        originalImageSrc={block.originalImageSrc}
                         onUpdateImage={(upd) => updateBlock(bIdx, b => ({ ...b, ...upd }))}
-                        onUploadFile={(file) => handleUploadImageForBlock(bIdx, file)}
+                        onUploadFile={(file, isEdited) => handleUploadImageForBlock(bIdx, file, isEdited)}
                         isUploading={uploadingImageBlockIdx === bIdx}
                         title="Primary Section Image / Diagram"
                       />

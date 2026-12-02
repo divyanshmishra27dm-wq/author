@@ -301,6 +301,7 @@ export interface ChapterBlock {
   src?: string;
   imageSrc?: string;
   imageUrl?: string;
+  originalImageSrc?: string;
   alt?: string;
   caption?: string;
   images?: { src: string; alt?: string }[];
