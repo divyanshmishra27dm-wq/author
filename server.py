@@ -551,8 +551,10 @@ async def upload_video_endpoint(file: UploadFile = File(...)):
 
 @app.post("/api/convert")
 async def convert_pptx_endpoint(file: UploadFile = File(...)):
-    # Save uploaded PPTX or SCORM ZIP to temporary file in chunks to avoid RAM spikes
-    temp_dir = tempfile.mkdtemp(prefix="b2b_conv_")
+    # Save uploaded PPTX or SCORM ZIP to disk-backed temp dir (avoid RAM-backed /tmp tmpfs)
+    work_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".tmp_work")
+    os.makedirs(work_root, exist_ok=True)
+    temp_dir = tempfile.mkdtemp(prefix="b2b_conv_", dir=work_root)
     try:
         safe_filename = os.path.basename(file.filename or "presentation.pptx")
         temp_file_path = os.path.join(temp_dir, safe_filename)
