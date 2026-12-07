@@ -44,12 +44,16 @@ async def verify_auth_middleware(request, call_next):
 
     return await call_next(request)
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-PUBLIC_DIR = os.path.join(ROOT_DIR, "public")
+ROOT_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+# Desktop app: writable data lives in APP_DATA_DIR (set by Electron); bundle is read-only.
+APP_DATA_DIR = os.environ.get("APP_DATA_DIR")
+PUBLIC_DIR = os.path.join(APP_DATA_DIR, "public") if APP_DATA_DIR else os.path.join(ROOT_DIR, "public")
 os.makedirs(PUBLIC_DIR, exist_ok=True)
 MEDIA_DIR = os.path.join(PUBLIC_DIR, "media")
 os.makedirs(MEDIA_DIR, exist_ok=True)
-ROOT_MEDIA = os.path.join(ROOT_DIR, "media")
+ROOT_MEDIA = os.path.join(APP_DATA_DIR, "media") if APP_DATA_DIR else os.path.join(ROOT_DIR, "media")
+if APP_DATA_DIR:
+    os.makedirs(ROOT_MEDIA, exist_ok=True)
 DIST_DIR = os.path.join(ROOT_DIR, "dist")
 
 # Robust media serving endpoint that cleanly decodes percent-encoded URLs (%20, etc.),
@@ -565,16 +569,20 @@ async def convert_pptx_endpoint(file: UploadFile = File(...)):
 
         is_zip = safe_filename.lower().endswith(".zip")
         result_json_path = os.path.join(temp_dir, "_convert_result.json")
-        converter_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "converter.py")
+        if getattr(sys, "frozen", False):
+            # Frozen desktop build: the same executable doubles as the converter worker.
+            cmd_prefix = [sys.executable]
+        else:
+            cmd_prefix = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "converter.py")]
         proc = await asyncio.create_subprocess_exec(
-            sys.executable,
-            converter_script,
+            *cmd_prefix,
             "--api-convert",
             temp_file_path,
             temp_dir,
             result_json_path,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            cwd=APP_DATA_DIR or None,
         )
         try:
             stdout_bytes, stderr_bytes = await asyncio.wait_for(proc.communicate(), timeout=240)
@@ -714,7 +722,6 @@ async def upload_scorm_endpoint(file: UploadFile = File(...)):
     """
     return await convert_pptx_endpoint(file)
 
-DIST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist")
 if os.path.exists(DIST_DIR) and os.path.exists(os.path.join(DIST_DIR, "assets")):
     app.mount("/assets", StaticFiles(directory=os.path.join(DIST_DIR, "assets")), name="assets")
 
@@ -755,4 +762,4 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     print(f"Starting server on port {port}...")
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=port)

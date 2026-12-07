@@ -50,3 +50,8 @@ scratch/
 .idea/
 .vscode/
 
+
+# Desktop build
+desktop/node_modules/
+desktop/build/
+desktop/release/

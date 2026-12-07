@@ -21,8 +21,11 @@ if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 # Paths to template files
-TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "scorm_player")
-REF_SCORM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref_scorm")
+_BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+TEMPLATE_DIR = os.path.join(_BASE_DIR, "public", "scorm_player")
+REF_SCORM_DIR = os.path.join(_BASE_DIR, "ref_scorm")
+_APP_DATA = os.environ.get("APP_DATA_DIR")
+USER_PUBLIC_DIR = os.path.join(_APP_DATA, "public") if _APP_DATA else os.path.join(_BASE_DIR, "public")
 
 def load_template_file(rel_path):
     p1 = os.path.join(TEMPLATE_DIR, rel_path)
@@ -1207,8 +1210,9 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
         is_transition_slide = (len(raw_shapes) <= 3 and idx > 0 and len(content_shapes) <= 1)
         needs_page_split = (slides_in_current_ch >= 4)
 
+        started_new_chapter = False
         if is_opening or current_ch is None:
-            clean_short = slide_title[:24] if slide_title else "Overview"
+            clean_short = slide_title.strip() if slide_title else "Overview"
             current_ch = {
                 'id': 'ch0',
                 'num': '01' if is_short_deck else '00',
@@ -1219,9 +1223,10 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
             }
             chapters.append(current_ch)
             slides_in_current_ch = 1
+            started_new_chapter = True
         elif (is_short_deck or is_section_divider or is_transition_slide or needs_page_split) and idx > 0:
             ch_idx = len(chapters)
-            clean_short = slide_title[:26]
+            clean_short = slide_title.strip() if slide_title else f"Topic {ch_idx + 1}"
             current_ch = {
                 'id': f'ch{ch_idx}',
                 'num': f'{ch_idx + 1:02d}' if is_short_deck else f'M{ch_idx}',
@@ -1232,6 +1237,7 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
             }
             chapters.append(current_ch)
             slides_in_current_ch = 1
+            started_new_chapter = True
         else:
             slides_in_current_ch += 1
 
@@ -1257,14 +1263,16 @@ def parse_pptx_into_course(pptx_path, output_dir=None):
                 })
 
         # If this is a Section Divider / Transition slide, render it as an executive Section Hero banner card
+        # only when it doesn't already serve as the chapter's own top hero banner.
         if is_section_divider:
-            hero_card = {
-                'type': 'section_hero',
-                'tag': slide_eyebrow or f'Section {len(chapters)}',
-                'heading': slide_title,
-                'body': slide_sub
-            }
-            current_ch['blocks'].append(hero_card)
+            if not started_new_chapter:
+                hero_card = {
+                    'type': 'section_hero',
+                    'tag': slide_eyebrow or f'Section {len(chapters)}',
+                    'heading': slide_title,
+                    'body': slide_sub
+                }
+                current_ch['blocks'].append(hero_card)
             append_slide_image_gallery()
             continue
 
@@ -2111,7 +2119,7 @@ window.COURSE_STORAGE_KEY = "{storage_key}";
         referenced_asset_names.add(os.path.basename(asset))
 
     # Search paths for media
-    pub_media = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "media")
+    pub_media = os.path.join(USER_PUBLIC_DIR, "media")
     template_assets = os.path.join(TEMPLATE_DIR, "assets")
     ref_assets = os.path.join(REF_SCORM_DIR, "assets")
 
@@ -2313,7 +2321,7 @@ def ingest_scorm_zip(zip_path, output_dir=None):
 
         # If chapters still empty, look for matching existing course in public/ or dist/
         if not chapters:
-            pub_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
+            pub_dir = USER_PUBLIC_DIR
             if os.path.exists(pub_dir):
                 norm_target = re.sub(r'[^a-zA-Z0-9]', '', clean_base).lower()
                 for existing_f in os.listdir(pub_dir):

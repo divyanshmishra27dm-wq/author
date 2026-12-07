@@ -1,0 +1,22 @@
+{
+  "name": "slidecraft-desktop",
+  "version": "1.0.0",
+  "description": "SlideCraft - PPT to SCORM 2004 Studio (desktop)",
+  "main": "main.js",
+  "author": "SlideCraft",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac dmg zip --arm64"
+  },
+  "build": {
+    "appId": "com.slidecraft.studio",
+    "productName": "SlideCraft",
+    "directories": { "output": "release" },
+    "files": ["main.js", "package.json"],
+    "extraResources": [{ "from": "build/backend", "to": "backend" }],
+    "mac": { "category": "public.app-category.education", "target": ["dmg", "zip"], "identity": null },
+    "dmg": { "title": "SlideCraft" }
+  },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" }
+}
