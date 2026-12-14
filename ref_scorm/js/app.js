@@ -122,7 +122,9 @@
     quickIndexBtn: document.getElementById('quickIndexBtn')
   };
 
-  els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
+  if (els.lmsBadge) {
+    els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
+  }
 
   function computeScore() {
     let total = 0;
@@ -211,7 +213,9 @@
         els.lmsBadge.style.color = '#34d399';
         els.lmsBadge.style.borderColor = '#10b981';
       } else {
-        els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
+        if (els.lmsBadge) {
+    els.lmsBadge.textContent = scormApi.isConnected() ? 'LMS SCORM 2004 Connected' : 'SCORM 2004 Ready';
+  }
         els.lmsBadge.style.color = '';
         els.lmsBadge.style.borderColor = '';
       }

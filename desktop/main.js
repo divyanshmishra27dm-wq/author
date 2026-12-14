@@ -6,7 +6,7 @@ const net = require('net');
 const http = require('http');
 
 // ---- Hard-coded LiteLLM settings (per request, for now) ----
-const LITELLM_API = 'sk-PUVlsSGGlxWHLJ0p2rJNCg';
+const LITELLM_API = 'sk-fDIeFoq-YBNezyrmkYVm9A';
 const LITELLM_URL = 'https://litellm.niit.com/';
 const LITELLM_MODEL = 'azure-gpt-l1';
 
@@ -86,7 +86,7 @@ async function startBackend() {
 }
 
 function stopBackend() {
-  if (backend && backend.exitCode === null) { try { backend.kill('SIGTERM'); } catch (_) {} }
+  if (backend && backend.exitCode === null) { try { backend.kill('SIGTERM'); } catch (_) { } }
 }
 
 function createWindow() {

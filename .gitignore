@@ -55,3 +55,6 @@ scratch/
 desktop/node_modules/
 desktop/build/
 desktop/release/
+
+exe_dist
+exe_build

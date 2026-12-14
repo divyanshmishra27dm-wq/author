@@ -7,6 +7,7 @@ import json
 import re
 import time
 import asyncio
+import subprocess
 import gc
 import urllib.parse
 import mimetypes
@@ -574,27 +575,18 @@ async def convert_pptx_endpoint(file: UploadFile = File(...)):
             cmd_prefix = [sys.executable]
         else:
             cmd_prefix = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "converter.py")]
-        proc = await asyncio.create_subprocess_exec(
-            *cmd_prefix,
-            "--api-convert",
-            temp_file_path,
-            temp_dir,
-            result_json_path,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            cwd=APP_DATA_DIR or None,
-        )
         try:
-            stdout_bytes, stderr_bytes = await asyncio.wait_for(proc.communicate(), timeout=240)
-        except asyncio.TimeoutError:
-            try:
-                proc.kill()
-            except Exception:
-                pass
-            await proc.communicate()
+            proc = await asyncio.to_thread(
+                subprocess.run,
+                [*cmd_prefix, "--api-convert", temp_file_path, temp_dir, result_json_path],
+                capture_output=True,
+                timeout=240,
+                cwd=APP_DATA_DIR or None,
+            )
+        except subprocess.TimeoutExpired:
             raise RuntimeError("Conversion timed out after 240 seconds")
         if proc.returncode != 0 or not os.path.exists(result_json_path):
-            err_tail = (stderr_bytes or stdout_bytes or b"").decode("utf-8", errors="replace")[-1000:]
+            err_tail = (proc.stderr or proc.stdout or b"").decode("utf-8", errors="replace")[-1000:]
             raise RuntimeError(f"Conversion subprocess failed (exit {proc.returncode}): {err_tail}")
         with open(result_json_path, "r", encoding="utf-8") as rf:
             result = json.load(rf)
