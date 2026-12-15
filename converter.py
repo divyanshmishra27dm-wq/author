@@ -316,11 +316,16 @@ def extract_all_media_from_pptx(pptx_path, output_dir=None):
                     except Exception:
                         pass
 
-            # Check related_parts
+            # Check related target parts via rels (compatible with python-pptx >= 1.0)
             if s_idx not in video_map:
-                for rel in slide.part.related_parts.values():
-                    pname = getattr(rel, "partname", "")
-                    ctype = getattr(rel, "content_type", "")
+                for rel in slide.part.rels.values():
+                    if getattr(rel, "is_external", False):
+                        continue
+                    part = getattr(rel, "target_part", None)
+                    if not part:
+                        continue
+                    pname = str(getattr(part, "partname", "") or "")
+                    ctype = str(getattr(part, "content_type", "") or "")
                     if any(pname.lower().endswith(ext) for ext in VIDEO_EXTENSIONS) or "video" in ctype.lower():
                         bname = os.path.basename(pname)
                         video_map[s_idx] = f"media/{deck_id}_{bname}"
